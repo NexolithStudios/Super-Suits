@@ -1,0 +1,13 @@
+{
+  "itemGroup.supersuits": "Example Mod Tab",
+  "block.supersuits.example_block": "Example Block",
+  "item.supersuits.example_item": "Example Item",
+
+  "supersuits.configuration.title": "Super Suits Configs",
+  "supersuits.configuration.section.supersuits.common.toml": "Super Suits Configs",
+  "supersuits.configuration.section.supersuits.common.toml.title": "Super Suits Configs",
+  "supersuits.configuration.items": "Item List",
+  "supersuits.configuration.logDirtBlock": "Log Dirt Block",
+  "supersuits.configuration.magicNumberIntroduction": "Magic Number Text",
+  "supersuits.configuration.magicNumber": "Magic Number"
+}
