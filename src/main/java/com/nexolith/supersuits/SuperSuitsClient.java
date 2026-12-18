@@ -1,4 +1,4 @@
-package com.superhero.supersuits;
+package com.nexolith.supersuits;
 
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;

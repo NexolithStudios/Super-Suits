@@ -1,4 +1,4 @@
-package com.superhero.supersuits;
+package com.nexolith.supersuits;
 
 import java.util.List;
 import java.util.Set;

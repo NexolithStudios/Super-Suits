@@ -1,4 +1,4 @@
-package com.superhero.supersuits;
+package com.nexolith.supersuits;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
