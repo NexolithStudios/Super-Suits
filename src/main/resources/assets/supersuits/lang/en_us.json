@@ -1,13 +1,13 @@
 {
-  "itemGroup.supersuits": "Example Mod Tab",
-  "block.supersuits.example_block": "Example Block",
-  "item.supersuits.example_item": "Example Item",
+  "key.categories.supersuits": "Super Suits",
+  "key.supersuits.toggle_mask": "Toggle Mask",
+  "key.supersuits.suit_menu": "Call Suit",
 
-  "supersuits.configuration.title": "Super Suits Configs",
-  "supersuits.configuration.section.supersuits.common.toml": "Super Suits Configs",
-  "supersuits.configuration.section.supersuits.common.toml.title": "Super Suits Configs",
-  "supersuits.configuration.items": "Item List",
-  "supersuits.configuration.logDirtBlock": "Log Dirt Block",
-  "supersuits.configuration.magicNumberIntroduction": "Magic Number Text",
-  "supersuits.configuration.magicNumber": "Magic Number"
+  "screen.supersuits.call": "SUIT DEPLOYMENT",
+  "screen.supersuits.no_suits": "No suits bound to you",
+
+  "message.supersuits.calling": "Calling %s...",
+
+  "suit.supersuits.mark_i": "Mark I",
+  "suit.supersuits.vanguard": "Vanguard"
 }
