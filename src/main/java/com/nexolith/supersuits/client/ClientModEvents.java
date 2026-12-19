@@ -2,20 +2,30 @@ package com.nexolith.supersuits.client;
 
 import com.nexolith.supersuits.SuperSuits;
 import com.nexolith.supersuits.client.hud.SuitHud;
+import com.nexolith.supersuits.client.renderer.DropPodRenderer;
+import com.nexolith.supersuits.entity.ModEntities;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
-@EventBusSubscriber(modid = SuperSuits.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = SuperSuits.MOD_ID, value = Dist.CLIENT)
 public final class ClientModEvents {
-
   @SubscribeEvent
   static void registerKeys(RegisterKeyMappingsEvent event) {
     event.register(ModKeys.TOGGLE_MASK);
     event.register(ModKeys.SUIT_MENU);
+  }
+
+  @SubscribeEvent
+  static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+    event.registerEntityRenderer(
+      ModEntities.DROP_POD.get(),
+      DropPodRenderer::new
+    );
   }
 
   @SubscribeEvent

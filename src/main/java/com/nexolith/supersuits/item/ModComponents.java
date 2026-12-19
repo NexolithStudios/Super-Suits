@@ -10,7 +10,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModComponents {
   public static final DeferredRegister<DataComponentType<?>> COMPONENTS =
-    DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, SuperSuits.MODID);
+    DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, SuperSuits.MOD_ID);
 
   public static final DeferredHolder<
     DataComponentType<?>,

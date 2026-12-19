@@ -3,7 +3,9 @@ package com.nexolith.supersuits.network;
 import com.nexolith.supersuits.ModTags;
 import com.nexolith.supersuits.data.OwnedSuit;
 import com.nexolith.supersuits.data.SuitOwnership;
+import com.nexolith.supersuits.entity.DropPodEntity;
 import com.nexolith.supersuits.item.ModComponents;
+import com.nexolith.supersuits.suit.DeliveryMethod;
 import com.nexolith.supersuits.suit.ModSuits;
 import com.nexolith.supersuits.suit.SuitType;
 import net.minecraft.network.chat.Component;
@@ -16,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 final class ServerHandlers {
+
   static void toggleMask(ToggleMaskPayload payload, IPayloadContext ctx) {
     Player player = ctx.player();
     ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
@@ -49,7 +52,11 @@ final class ServerHandlers {
     if (type == null) return;
 
     // Phase 2: verify gantry still holds the suit and take it off
-    // Phase 3: spawn FlyingSuitEntity or DropPodEntity based on type.delivery()
+
+    if (type.delivery() == DeliveryMethod.DROP_POD) DropPodEntity.deploy(
+      player
+    );
+
     player.displayClientMessage(
       Component.translatable("message.supersuits.calling", type.displayName()),
       true

@@ -9,8 +9,8 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
-@Mod(value = SuperSuits.MODID, dist = Dist.CLIENT)
-@EventBusSubscriber(modid = SuperSuits.MODID, value = Dist.CLIENT)
+@Mod(value = SuperSuits.MOD_ID, dist = Dist.CLIENT)
+@EventBusSubscriber(modid = SuperSuits.MOD_ID, value = Dist.CLIENT)
 public class SuperSuitsClient {
   public SuperSuitsClient(ModContainer container) {
     container.registerExtensionPoint(

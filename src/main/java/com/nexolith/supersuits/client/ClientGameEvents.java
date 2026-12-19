@@ -13,8 +13,9 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-@EventBusSubscriber(modid = SuperSuits.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = SuperSuits.MOD_ID, value = Dist.CLIENT)
 public final class ClientGameEvents {
+
   @SubscribeEvent
   static void onTick(ClientTickEvent.Post event) {
     Minecraft mc = Minecraft.getInstance();

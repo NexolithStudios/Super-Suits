@@ -8,6 +8,8 @@
 
   "message.supersuits.calling": "Calling %s...",
 
+  "entity.supersuits.drop_pod": "Drop Pod",
+
   "suit.supersuits.mark_i": "Mark I",
   "suit.supersuits.vanguard": "Vanguard"
 }

@@ -11,7 +11,7 @@ public final class ModAttachments {
   public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
     DeferredRegister.create(
       NeoForgeRegistries.ATTACHMENT_TYPES,
-      SuperSuits.MODID
+      SuperSuits.MOD_ID
     );
 
   public static final Supplier<AttachmentType<List<OwnedSuit>>> OWNED_SUITS =
