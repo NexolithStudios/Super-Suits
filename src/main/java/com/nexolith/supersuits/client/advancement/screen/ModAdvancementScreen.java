@@ -124,6 +124,7 @@ public class ModAdvancementScreen
 
   @Override
   public void onAddAdvancementRoot(AdvancementNode node) {
+    if (node.holder().value().display().isEmpty()) return;
     tabs.put(node.holder(), new AdvTab(node));
     dirty = true;
   }
