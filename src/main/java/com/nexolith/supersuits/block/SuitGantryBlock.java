@@ -3,8 +3,11 @@ package com.nexolith.supersuits.block;
 import com.mojang.serialization.MapCodec;
 import com.nexolith.supersuits.block.entity.SuitGantryBlockEntity;
 import com.nexolith.supersuits.item.SuitArmorItem;
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -26,6 +29,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -38,7 +42,40 @@ public class SuitGantryBlock extends BaseEntityBlock {
   );
   public static final DirectionProperty FACING =
     BlockStateProperties.HORIZONTAL_FACING;
-  private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 3, 16);
+  private static final double[][] BOXES = {
+    { -20, 0, -8, 20, 1.5, 8 }, // base
+    { -10, 1.5, -7, 10, 3, 7 }, // platform
+    { 14, 0, -8, 20, 46, -3 }, // front pillars
+    { -20, 0, -8, -14, 46, -3 },
+    { 14.5, 0, 3, 19.5, 45.5, 8 }, // back pillars
+    { -19.5, 0, 3, -14.5, 45.5, 8 },
+  };
+  private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(
+    Direction.class
+  );
+
+  static {
+    for (Direction facing : Direction.Plane.HORIZONTAL) {
+      VoxelShape shape = Shapes.empty();
+      for (double[] box : BOXES) shape = Shapes.or(shape, rotated(box, facing));
+      SHAPES.put(facing, shape.optimize());
+    }
+  }
+
+  /** Model-space box to block space, turned to match how GeckoLib rotates the model. */
+  private static VoxelShape rotated(double[] b, Direction facing) {
+    double x1 = b[0],
+      z1 = b[2],
+      x2 = b[3],
+      z2 = b[5];
+    double[] r = switch (facing) {
+      case SOUTH -> new double[] { -x2, -z2, -x1, -z1 };
+      case EAST -> new double[] { -z2, x1, -z1, x2 };
+      case WEST -> new double[] { z1, -x2, z2, -x1 };
+      default -> new double[] { x1, z1, x2, z2 };
+    };
+    return Block.box(r[0] + 8, b[1], r[1] + 8, r[2] + 8, b[4], r[3] + 8);
+  }
 
   public SuitGantryBlock(Properties properties) {
     super(properties);
@@ -61,10 +98,29 @@ public class SuitGantryBlock extends BaseEntityBlock {
 
   @Override
   public BlockState getStateForPlacement(BlockPlaceContext context) {
-    return defaultBlockState().setValue(
-      FACING,
-      context.getHorizontalDirection().getOpposite()
-    );
+    Direction facing = context.getHorizontalDirection().getOpposite();
+    Level level = context.getLevel();
+    BlockPos pos = context.getClickedPos();
+    Direction side = facing.getClockWise();
+    for (int dy = 0; dy <= 2; dy++) {
+      for (int dx = -1; dx <= 1; dx++) {
+        if (dx == -1 && dx == 0) continue;
+        if (
+          !level.getBlockState(pos.relative(side, dx).above(dy)).canBeReplaced()
+        ) {
+          if (level.isClientSide && context.getPlayer() != null) {
+            context
+              .getPlayer()
+              .displayClientMessage(
+                Component.translatable("message.supersuits.gantry.no_room"),
+                true
+              );
+          }
+          return null;
+        }
+      }
+    }
+    return defaultBlockState().setValue(FACING, facing);
   }
 
   @Override
@@ -84,7 +140,7 @@ public class SuitGantryBlock extends BaseEntityBlock {
     BlockPos pos,
     CollisionContext context
   ) {
-    return SHAPE;
+    return SHAPES.get(state.getValue(FACING));
   }
 
   @Override

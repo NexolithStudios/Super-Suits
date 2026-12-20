@@ -4,9 +4,10 @@ import com.nexolith.supersuits.ModTags;
 import com.nexolith.supersuits.block.entity.SuitGantryBlockEntity;
 import com.nexolith.supersuits.data.OwnedSuit;
 import com.nexolith.supersuits.data.SuitOwnership;
+import com.nexolith.supersuits.entity.DropPodEntity;
+import com.nexolith.supersuits.entity.FlyingSuitEntity;
 import com.nexolith.supersuits.item.ModComponents;
 import com.nexolith.supersuits.suit.ModSuits;
-import com.nexolith.supersuits.suit.SuitPieces;
 import com.nexolith.supersuits.suit.SuitType;
 import java.util.List;
 import net.minecraft.network.chat.Component;
@@ -20,7 +21,6 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 final class ServerHandlers {
-
   static void toggleMask(ToggleMaskPayload payload, IPayloadContext ctx) {
     Player player = ctx.player();
     ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
@@ -75,8 +75,16 @@ final class ServerHandlers {
     }
 
     List<ItemStack> suit = gantry.takeSuit();
-    // Phase 3: FLY_TO sends a flying suit, DROP_POD delivers it in a pod. For now it's equipped instantly.
-    SuitPieces.equip(player, suit);
+
+    switch (type.delivery()) {
+      case FLY_TO -> FlyingSuitEntity.launch(
+        player,
+        type,
+        suit,
+        owned.gantry()
+      );
+      case DROP_POD -> DropPodEntity.deploy(player, suit);
+    }
 
     player.displayClientMessage(
       Component.translatable("message.supersuits.calling", type.displayName()),

@@ -93,6 +93,8 @@ public class SuitGantryRenderer
 
   @Override
   public AABB getRenderBoundingBox(SuitGantryBlockEntity gantry) {
-    return new AABB(gantry.getBlockPos()).expandTowards(0, 2, 0).inflate(0.25);
+    return new AABB(gantry.getBlockPos())
+      .inflate(1.5, 0, 1.5)
+      .expandTowards(0, 2, 0);
   }
 }

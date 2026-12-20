@@ -23,5 +23,20 @@ public final class ModEntities {
       .build("drop_pod")
   );
 
+  public static final DeferredHolder<
+    EntityType<?>,
+    EntityType<FlyingSuitEntity>
+  > FLYING_SUIT = ENTITIES.register("flying_suit", () ->
+    EntityType.Builder.<FlyingSuitEntity>of(
+      FlyingSuitEntity::new,
+      MobCategory.MISC
+    )
+      .sized(0.6f, 1.8f)
+      .clientTrackingRange(10)
+      .updateInterval(1)
+      .fireImmune()
+      .build("flying_suit")
+  );
+
   private ModEntities() {}
 }

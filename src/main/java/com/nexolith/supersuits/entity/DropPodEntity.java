@@ -1,25 +1,37 @@
 package com.nexolith.supersuits.entity;
 
+import com.nexolith.supersuits.sound.ModSounds;
+import com.nexolith.supersuits.suit.SuitPieces;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -39,6 +51,24 @@ public class DropPodEntity extends Entity implements GeoEntity {
     SynchedEntityData.defineId(DropPodEntity.class, EntityDataSerializers.BYTE);
   private static final EntityDataAccessor<Long> STATE_START =
     SynchedEntityData.defineId(DropPodEntity.class, EntityDataSerializers.LONG);
+  private static final List<EntityDataAccessor<ItemStack>> SUIT = List.of(
+    SynchedEntityData.defineId(
+      DropPodEntity.class,
+      EntityDataSerializers.ITEM_STACK
+    ),
+    SynchedEntityData.defineId(
+      DropPodEntity.class,
+      EntityDataSerializers.ITEM_STACK
+    ),
+    SynchedEntityData.defineId(
+      DropPodEntity.class,
+      EntityDataSerializers.ITEM_STACK
+    ),
+    SynchedEntityData.defineId(
+      DropPodEntity.class,
+      EntityDataSerializers.ITEM_STACK
+    )
+  );
 
   // Timeline in ticks, matched to the animation lengths
   // LANDED:    land 1.2s | open 2.4s | eject 2.6s | idle_open
@@ -53,6 +83,7 @@ public class DropPodEntity extends Entity implements GeoEntity {
   private static final double BRAKE_HEIGHT = 24.0;
   private static final double TERMINAL_SPEED = -2.5;
   private static final double TOUCHDOWN_SPEED = -0.45;
+  private static final double SUIT_REACH = 0.9;
 
   private static final RawAnimation FALLING_ANIM =
     RawAnimation.begin().thenLoop("falling");
@@ -82,14 +113,26 @@ public class DropPodEntity extends Entity implements GeoEntity {
   private int timelineTick = -1;
   private State animState;
   private RawAnimation animChoice = FALLING_ANIM;
+  private @Nullable UUID owner;
+  private int departIn = -1;
+
+  public @Nullable ArmorStand display;
 
   public DropPodEntity(EntityType<? extends DropPodEntity> type, Level level) {
     super(type, level);
     entityData.set(STATE_START, level.getGameTime());
   }
 
-  /** Drops a pod 5 blocks in front of the player, facing them. */
+  /** Drops an emppty pod 5 block in front of the player, facing them. */
   public static DropPodEntity deploy(ServerPlayer player) {
+    return deploy(player, List.of());
+  }
+
+  /** Drops a pod carrying the suit (head to feet) 5 blocks in front of the player, facing them. */
+  public static DropPodEntity deploy(
+    ServerPlayer player,
+    List<ItemStack> suit
+  ) {
     ServerLevel level = player.serverLevel();
     Vec3 target = player
       .position()
@@ -115,6 +158,11 @@ public class DropPodEntity extends Entity implements GeoEntity {
       0f
     );
     pod.setDeltaMovement(0, -1.5, 0);
+    pod.owner = player.getUUID();
+    for (int i = 0; i < suit.size(); i++) pod.entityData.set(
+      SUIT.get(i),
+      suit.get(i)
+    );
     level.addFreshEntity(pod);
     return pod;
   }
@@ -136,6 +184,53 @@ public class DropPodEntity extends Entity implements GeoEntity {
 
   public boolean isReady() {
     return getState() == State.LANDED && stateTicks() >= READY;
+  }
+
+  public boolean hasSuit() {
+    return SUIT.stream().anyMatch(slot -> !entityData.get(slot).isEmpty());
+  }
+
+  public ItemStack suitPiece(int index) {
+    return entityData.get(SUIT.get(index));
+  }
+
+  /** Where the suit stands once the cradle is lowered, in world space. */
+  public Vec3 suitSpot() {
+    return position().add(
+      new Vec3(0, 2.2 / 16, -28.5 / 16).yRot(
+        (180f - getYRot()) * Mth.DEG_TO_RAD
+      )
+    );
+  }
+
+  private void giveSuit(ServerPlayer player) {
+    List<ItemStack> suit = new ArrayList<>(4);
+    for (EntityDataAccessor<ItemStack> slot : SUIT) {
+      suit.add(entityData.get(slot).copy());
+      entityData.set(slot, ItemStack.EMPTY);
+    }
+    SuitPieces.equip(player, suit);
+    level().playSound(
+      null,
+      getX(),
+      getY(),
+      getZ(),
+      ModSounds.POD_CLUNK.get(),
+      SoundSource.NEUTRAL,
+      1f,
+      1.2f
+    );
+    level().playSound(
+      null,
+      getX(),
+      getY(),
+      getZ(),
+      ModSounds.POD_HISS.get(),
+      SoundSource.NEUTRAL,
+      1f,
+      1f
+    );
+    departIn = 40;
   }
 
   public void startDeparture() {
@@ -166,8 +261,7 @@ public class DropPodEntity extends Entity implements GeoEntity {
     switch (getState()) {
       case FALLING -> tickFalling();
       case BRAKING -> tickBraking();
-      case LANDED -> {
-      }
+      case LANDED -> tickLanded();
       case DEPARTING -> tickDeparting();
     }
     runTimeline();
@@ -206,6 +300,18 @@ public class DropPodEntity extends Entity implements GeoEntity {
     setState(State.LANDED);
   }
 
+  private void tickLanded() {
+    if (level().isClientSide) return;
+    if (departIn > 0 && --departIn == 0) startDeparture();
+    if (!isReady() || !hasSuit() || owner == null) return;
+    if (
+      level().getPlayerByUUID(owner) instanceof ServerPlayer player &&
+      player.position().distanceToSqr(suitSpot()) < SUIT_REACH * SUIT_REACH
+    ) {
+      giveSuit(player);
+    }
+  }
+
   private void tickDeparting() {
     int t = stateTicks();
     if (t < T_RISE) return;
@@ -232,11 +338,17 @@ public class DropPodEntity extends Entity implements GeoEntity {
 
   // ---------- interaction ----------
 
-  // TEMP: until suits exist, right-clicking an open pod sends it away
+  /** Right-click also works: the owner takes the suit, and an empty pod is sent home. */
   @Override
   public InteractionResult interact(Player player, InteractionHand hand) {
     if (!isReady()) return InteractionResult.PASS;
-    if (!level().isClientSide) startDeparture();
+    if (!level().isClientSide && player instanceof ServerPlayer serverPlayer) {
+      if (!hasSuit()) {
+        startDeparture();
+      } else if (serverPlayer.getUUID().equals(owner)) {
+        giveSuit(serverPlayer);
+      }
+    }
     return InteractionResult.sidedSuccess(level().isClientSide);
   }
 
@@ -256,10 +368,20 @@ public class DropPodEntity extends Entity implements GeoEntity {
   protected void defineSynchedData(SynchedEntityData.Builder builder) {
     builder.define(STATE, (byte) 0);
     builder.define(STATE_START, 0L);
+    for (EntityDataAccessor<ItemStack> slot : SUIT)
+      builder.define(slot, ItemStack.EMPTY);
   }
 
   @Override
   protected void readAdditionalSaveData(CompoundTag tag) {
+    owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
+    ListTag suit = tag.getList("Suit", Tag.TAG_COMPOUND);
+    for (int i = 0; i < Math.min(4, suit.size()); i++) {
+      entityData.set(
+        SUIT.get(i),
+        ItemStack.parseOptional(registryAccess(), suit.getCompound(i))
+      );
+    }
     if (tag.contains("PodState")) entityData.set(
       STATE,
       tag.getByte("PodState")
@@ -272,6 +394,11 @@ public class DropPodEntity extends Entity implements GeoEntity {
 
   @Override
   protected void addAdditionalSaveData(CompoundTag tag) {
+    if (owner != null) tag.putUUID("Owner", owner);
+    ListTag suit = new ListTag();
+    for (EntityDataAccessor<ItemStack> slot : SUIT)
+      suit.add(entityData.get(slot).saveOptional(registryAccess()));
+    tag.put("Suit", suit);
     tag.putByte("PodState", entityData.get(STATE));
     tag.putLong("PodStateStart", entityData.get(STATE_START));
   }

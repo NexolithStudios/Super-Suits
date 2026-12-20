@@ -19,18 +19,19 @@
   "screen.supersuits.call": "SUIT DEPLOYMENT",
   "screen.supersuits.no_suits": "No suits bound to you",
 
-  "message.supersuits.calling": "Calling %s...",
-  "message.supersuits.gantry.not_owner": "This gantry belongs to someone else",
-  "message.supersuits.gantry.slot_full": "That slot is already filled",
-  "message.supersuits.gantry.wrong_suit": "This gantry holds a different suit",
+  "message.supersuits.calling": "Deploying %s...",
+  "message.supersuits.gantry.not_owner": "This gantry belongs to another player",
+  "message.supersuits.gantry.slot_full": "That slot is already occupied",
+  "message.supersuits.gantry.wrong_suit": "This gantry is configured for a different suit",
   "message.supersuits.gantry.empty": "The gantry is empty",
-  "message.supersuits.gantry.incomplete": "The suit isn't complete yet",
+  "message.supersuits.gantry.incomplete": "The suit is not fully assembled yet",
   "message.supersuits.gantry.bound": "%s bound to you",
-  "message.supersuits.suit_missing": "That suit is no longer at its gantry",
+  "message.supersuits.gantry.no_room": "Not enough room: the gantry requires a clear space 3 blocks wide and 3 blocks tall",
+  "message.supersuits.suit_missing": "That suit is no longer stored at its gantry",
 
   "subtitles.supersuits.drop_pod.retro": "Drop pod retro-thrusters fire",
   "subtitles.supersuits.drop_pod.land": "Drop pod lands",
-  "subtitles.supersuits.drop_pod.impact": "Metal slams",
+  "subtitles.supersuits.drop_pod.impact": "Metal crashes",
   "subtitles.supersuits.drop_pod.hiss": "Pressure vents",
   "subtitles.supersuits.drop_pod.servo": "Servos whir",
   "subtitles.supersuits.drop_pod.servo_in": "Servos retract",
@@ -40,6 +41,7 @@
   "subtitles.supersuits.drop_pod.launch": "Drop pod launches",
 
   "entity.supersuits.drop_pod": "Drop Pod",
+  "entity.supersuits.flying_suit": "Flying Suit",
 
   "suit.supersuits.mark_i": "Mark I",
   "suit.supersuits.vanguard": "Vanguard"
