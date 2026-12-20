@@ -1,5 +1,6 @@
 package com.nexolith.supersuits.client.advancement;
 
+import com.nexolith.supersuits.advancement.TabStyle;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.gui.Font;
@@ -22,14 +23,14 @@ public class ModAdvancementToast implements Toast {
   private boolean playedSound;
 
   public ModAdvancementToast(DisplayInfo display) {
+    this(display, TabStyle.DEFAULT.accent(display.getType()));
+  }
+
+  public ModAdvancementToast(DisplayInfo display, int accent) {
     this.display = display;
-    AdvancementType type = display.getType();
-    this.accent = switch (type) {
-      case TASK -> 0xFF00E5FF;
-      case GOAL -> 0xFFFF8A00;
-      case CHALLENGE -> 0xFFB066FF;
-    };
-    this.duration = type == AdvancementType.CHALLENGE ? 7000L : 5000L;
+    this.accent = accent;
+    this.duration =
+      display.getType() == AdvancementType.CHALLENGE ? 7000L : 5000L;
   }
 
   @Override

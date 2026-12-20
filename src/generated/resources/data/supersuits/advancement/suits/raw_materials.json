@@ -1,0 +1,35 @@
+{
+  "parent": "supersuits:suits/root",
+  "criteria": {
+    "iron": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:iron_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "fallback": "Collect iron for your first suit.",
+      "translate": "advancements.supersuits.suits.raw_materials.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "minecraft:iron_ingot"
+    },
+    "title": {
+      "fallback": "Raw Materials",
+      "translate": "advancements.supersuits.suits.raw_materials.title"
+    }
+  },
+  "requirements": [
+    [
+      "iron"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

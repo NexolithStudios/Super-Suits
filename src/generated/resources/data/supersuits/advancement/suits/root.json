@@ -1,0 +1,30 @@
+{
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:textures/block/polished_blackstone_bricks.png",
+    "description": {
+      "fallback": "Gear up with Nexolith tech.",
+      "translate": "advancements.supersuits.suits.root.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "minecraft:iron_chestplate"
+    },
+    "show_toast": false,
+    "title": {
+      "fallback": "Super Suits",
+      "translate": "advancements.supersuits.suits.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "tick"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

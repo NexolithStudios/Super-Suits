@@ -1,0 +1,48 @@
+{
+  "darken": 0.55,
+  "layers": [
+    {
+      "texture": "minecraft:textures/block/polished_blackstone_bricks.png"
+    },
+    {
+      "alpha": 0.35,
+      "parallax": 0.4,
+      "scroll": [
+        6.0,
+        2.0
+      ],
+      "texture": "minecraft:textures/block/tinted_glass.png",
+      "tile_size": 32
+    }
+  ],
+  "line_color": "#FF2A3340",
+  "line_done_color": "#FF00E5FF",
+  "order": 0,
+  "positions": {
+    "supersuits:suits/ace_pilot": [
+      4.0,
+      0.0
+    ],
+    "supersuits:suits/first_suit": [
+      3.0,
+      0.0
+    ],
+    "supersuits:suits/plating": [
+      2.0,
+      0.8
+    ],
+    "supersuits:suits/power_core": [
+      2.0,
+      -0.8
+    ],
+    "supersuits:suits/raw_materials": [
+      1.0,
+      0.0
+    ],
+    "supersuits:suits/root": [
+      0.0,
+      0.0
+    ]
+  },
+  "title_color": "#FF00E5FF"
+}

@@ -1,5 +1,7 @@
 package com.nexolith.supersuits.client.advancement.screen;
 
+import com.nexolith.supersuits.advancement.TabStyle;
+import com.nexolith.supersuits.client.advancement.style.TabStyles;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -8,6 +10,7 @@ import net.minecraft.advancements.AdvancementNode;
 final class AdvTab {
   final AdvancementNode root;
   final List<AdvancementNode> nodes = new ArrayList<>();
+  TabStyle style = TabStyle.DEFAULT;
   double panX, panY;
   float zoom = 1f;
   boolean centered;
@@ -18,6 +21,7 @@ final class AdvTab {
   }
 
   void rebuild() {
+    style = TabStyles.get(root.holder().id());
     nodes.clear();
     collect(root);
   }

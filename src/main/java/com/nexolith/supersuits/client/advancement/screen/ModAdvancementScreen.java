@@ -1,13 +1,17 @@
 package com.nexolith.supersuits.client.advancement.screen;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.nexolith.supersuits.advancement.TabStyle;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
 import net.minecraft.advancements.AdvancementProgress;
@@ -21,8 +25,10 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec2;
 import org.jetbrains.annotations.Nullable;
 
 public class ModAdvancementScreen
@@ -35,8 +41,6 @@ public class ModAdvancementScreen
   private static final int TABS_Y = 28;
   private static final int TAB_H = 24;
   private static final int NODE = 24;
-  private static final int GAP_X = 34;
-  private static final int GAP_Y = 30;
 
   private static final int BG = 0xFF0C0E12;
   private static final int PANEL = 0xFF12151B;
@@ -46,13 +50,13 @@ public class ModAdvancementScreen
   private static final int TEXT = 0xFFFFFFFF;
   private static final int TEXT_DIM = 0xFF8A93A3;
   private static final int DONE_GREEN = 0xFF55FF88;
-  private static final int CYAN = 0xFF00E5FF;
 
   private final ClientAdvancements advancements;
   private final @Nullable Screen parent;
   private final Map<AdvancementHolder, AdvTab> tabs = new LinkedHashMap<>();
   private final Map<AdvancementHolder, AdvancementProgress> progress =
     new HashMap<>();
+  private List<AdvTab> orderedTabs = List.of();
 
   private @Nullable AdvTab selected;
   private @Nullable AdvancementNode focused;
@@ -82,6 +86,7 @@ public class ModAdvancementScreen
       listening = true;
       advancements.setListener(this);
     }
+    refreshTabs();
 
     Component hint = Component.translatable(
       "screen.supersuits.advancements.search"
@@ -93,9 +98,7 @@ public class ModAdvancementScreen
     addRenderableWidget(search);
 
     tabs.values().forEach(t -> t.centered = false);
-    if (selected == null && !tabs.isEmpty()) select(
-      tabs.values().iterator().next()
-    );
+    if (selected == null && !orderedTabs.isEmpty()) select(orderedTabs.get(0));
   }
 
   @Override
@@ -120,6 +123,14 @@ public class ModAdvancementScreen
     advancements.setSelectedTab(tab.root.holder(), true);
   }
 
+  private void refreshTabs() {
+    tabs.values().forEach(AdvTab::rebuild);
+    List<AdvTab> list = new ArrayList<>(tabs.values());
+    list.sort(Comparator.comparingInt(t -> t.style.order()));
+    orderedTabs = list;
+    dirty = false;
+  }
+
   // ---------- ClientAdvancements.Listener ----------
 
   @Override
@@ -132,6 +143,7 @@ public class ModAdvancementScreen
   @Override
   public void onRemoveAdvancementRoot(AdvancementNode node) {
     AdvTab removed = tabs.remove(node.holder());
+    dirty = true;
     if (removed == selected) {
       selected = tabs.isEmpty() ? null : tabs.values().iterator().next();
       focused = null;
@@ -153,6 +165,7 @@ public class ModAdvancementScreen
   public void onAdvancementsCleared() {
     tabs.clear();
     progress.clear();
+    orderedTabs = List.of();
     selected = null;
     focused = null;
     hovered = null;
@@ -199,12 +212,20 @@ public class ModAdvancementScreen
     return node.holder().value().display().orElseThrow();
   }
 
-  private static int nx(DisplayInfo d) {
-    return Math.round(d.getX() * GAP_X);
+  /** Grid position: the style's manual override, else vanilla's automatic layout. */
+  private static Vec2 grid(AdvTab tab, AdvancementNode node) {
+    Vec2 manual = tab.style.positions().get(node.holder().id());
+    if (manual != null) return manual;
+    DisplayInfo d = display(node);
+    return new Vec2(d.getX(), d.getY());
   }
 
-  private static int ny(DisplayInfo d) {
-    return Math.round(d.getY() * GAP_Y);
+  private static int nx(AdvTab tab, AdvancementNode node) {
+    return Math.round(grid(tab, node).x * tab.style.spacing().x);
+  }
+
+  private static int ny(AdvTab tab, AdvancementNode node) {
+    return Math.round(grid(tab, node).y * tab.style.spacing().y);
   }
 
   private boolean done(AdvancementNode node) {
@@ -219,14 +240,6 @@ public class ModAdvancementScreen
       d.getTitle().getString().toLowerCase(Locale.ROOT).contains(query) ||
       d.getDescription().getString().toLowerCase(Locale.ROOT).contains(query)
     );
-  }
-
-  static int accent(AdvancementType type) {
-    return switch (type) {
-      case TASK -> 0xFF00E5FF;
-      case GOAL -> 0xFFFF8A00;
-      case CHALLENGE -> 0xFFB066FF;
-    };
   }
 
   private static int darkTint(int color) {
@@ -261,11 +274,10 @@ public class ModAdvancementScreen
       maxX = Integer.MIN_VALUE,
       maxY = Integer.MIN_VALUE;
     for (AdvancementNode n : tab.nodes) {
-      DisplayInfo d = display(n);
-      minX = Math.min(minX, nx(d));
-      maxX = Math.max(maxX, nx(d));
-      minY = Math.min(minY, ny(d));
-      maxY = Math.max(maxY, ny(d));
+      minX = Math.min(minX, nx(tab, n));
+      maxX = Math.max(maxX, nx(tab, n));
+      minY = Math.min(minY, ny(tab, n));
+      maxY = Math.max(maxY, ny(tab, n));
     }
     int w = canvasX1() - canvasX0(),
       h = height - canvasY0();
@@ -293,10 +305,7 @@ public class ModAdvancementScreen
 
   @Override
   public void render(GuiGraphics g, int mx, int my, float partialTick) {
-    if (dirty) {
-      tabs.values().forEach(AdvTab::rebuild);
-      dirty = false;
-    }
+    if (dirty) refreshTabs();
 
     super.render(g, mx, my, partialTick);
     renderSidebar(g, mx, my);
@@ -324,14 +333,21 @@ public class ModAdvancementScreen
     g.enableScissor(0, TABS_Y, SIDEBAR_W - 1, height);
     int y = TABS_Y - (int) sidebarScroll;
 
-    for (AdvTab tab : tabs.values()) {
+    for (AdvTab tab : orderedTabs) {
       boolean isSelected = tab == selected;
       boolean isHovered =
         mx < SIDEBAR_W && my >= Math.max(y, TABS_Y) && my < y + TAB_H;
+      int accent = tab.style.accent(AdvancementType.TASK);
 
       if (isSelected) {
-        g.fill(0, y, SIDEBAR_W - 1, y + TAB_H, 0x3300E5FF);
-        g.fill(0, y, 2, y + TAB_H, CYAN);
+        g.fill(
+          0,
+          y,
+          SIDEBAR_W - 1,
+          y + TAB_H,
+          (accent & 0x00FFFFFF) | 0x33000000
+        );
+        g.fill(0, y, 2, y + TAB_H, accent);
       } else if (isHovered) {
         g.fill(0, y, SIDEBAR_W - 1, y + TAB_H, 0x18FFFFFF);
       }
@@ -354,7 +370,7 @@ public class ModAdvancementScreen
         y + 16,
         26 + Math.round(barW * tab.percent(this::done)),
         y + 18,
-        CYAN
+        accent
       );
       y += TAB_H;
     }
@@ -364,6 +380,7 @@ public class ModAdvancementScreen
   private void renderHeader(GuiGraphics g) {
     int x0 = canvasX0(),
       x1 = canvasX1();
+    TabStyle style = selected.style;
     g.fill(x0, 0, x1, HEADER_H, PANEL);
     g.fill(x0, HEADER_H - 1, x1, HEADER_H, EDGE);
     g.drawString(
@@ -371,7 +388,7 @@ public class ModAdvancementScreen
       trim(display(selected.root).getTitle(), x1 - x0 - 120),
       x0 + 10,
       9,
-      TEXT,
+      style.titleColor().orElse(TEXT),
       false
     );
 
@@ -384,7 +401,14 @@ public class ModAdvancementScreen
       "   " +
       Math.round((100f * doneCount) / total) +
       "%";
-    g.drawString(font, stats, x1 - 10 - font.width(stats), 9, CYAN, false);
+    g.drawString(
+      font,
+      stats,
+      x1 - 10 - font.width(stats),
+      9,
+      style.accent(AdvancementType.TASK),
+      false
+    );
   }
 
   private void renderCanvas(GuiGraphics g, int mx, int my) {
@@ -396,26 +420,7 @@ public class ModAdvancementScreen
     PoseStack pose = g.pose();
 
     g.enableScissor(x0, y0, x1, y1);
-
-    // Tiled tab background (vanilla's), darkened
-    display(tab.root)
-      .getBackground()
-      .ifPresent(texture -> {
-        pose.pushPose();
-        pose.translate(x0 + tab.panX, y0 + tab.panY, 0);
-        pose.scale(tab.zoom, tab.zoom, 1f);
-        int sx = (int) Math.floor(-tab.panX / tab.zoom / 16) * 16;
-        int sy = (int) Math.floor(-tab.panY / tab.zoom / 16) * 16;
-        int ex = (int) Math.ceil((x1 - x0 - tab.panX) / tab.zoom);
-        int ey = (int) Math.ceil((y1 - y0 - tab.panY) / tab.zoom);
-        for (int ty = sy; ty < ey; ty += 16) {
-          for (int tx = sx; tx < ex; tx += 16) {
-            g.blit(texture, tx, ty, 0, 0, 16, 16, 16, 16);
-          }
-        }
-        pose.popPose();
-      });
-    g.fill(x0, y0, x1, y1, 0xB8080A0E);
+    renderTabBackground(g, tab, x0, y0, x1, y1);
 
     pose.pushPose();
     pose.translate(x0 + tab.panX, y0 + tab.panY, 0);
@@ -426,11 +431,15 @@ public class ModAdvancementScreen
       if (
         parentNode == null || parentNode.holder().value().display().isEmpty()
       ) continue;
-      DisplayInfo d = display(node);
       int color = done(node)
-        ? (accent(d.getType()) & 0x00FFFFFF) | 0xC0000000
-        : LOCKED;
-      drawConnector(g, display(parentNode), d, color);
+        ? tab.style
+            .lineDoneColor()
+            .orElse(
+              (tab.style.accent(display(node).getType()) & 0x00FFFFFF) |
+                0xC0000000
+            )
+        : tab.style.lineColor();
+      drawConnector(g, tab, parentNode, node, color);
     }
 
     hovered = null;
@@ -439,10 +448,9 @@ public class ModAdvancementScreen
     double cmy = (my - y0 - tab.panY) / tab.zoom;
 
     for (AdvancementNode node : tab.nodes) {
-      DisplayInfo d = display(node);
-      int x = nx(d),
-        y = ny(d);
-      drawNode(g, node, d, x, y);
+      int x = nx(tab, node),
+        y = ny(tab, node);
+      drawNode(g, tab, node, display(node), x, y);
       if (
         mouseIn && cmx >= x && cmx < x + NODE && cmy >= y && cmy < y + NODE
       ) hovered = node;
@@ -452,36 +460,156 @@ public class ModAdvancementScreen
     g.disableScissor();
   }
 
+  private void renderTabBackground(
+    GuiGraphics g,
+    AdvTab tab,
+    int x0,
+    int y0,
+    int x1,
+    int y1
+  ) {
+    TabStyle style = tab.style;
+    g.fill(x0, y0, x1, y1, style.backgroundColor());
+
+    if (style.layers().isEmpty()) {
+      display(tab.root)
+        .getBackground()
+        .ifPresent(texture ->
+          drawLayer(g, tab, TabStyle.Layer.tiled(texture, 16), x0, y0, x1, y1)
+        );
+    } else {
+      for (TabStyle.Layer layer : style.layers())
+        drawLayer(g, tab, layer, x0, y0, x1, y1);
+    }
+
+    int alpha = Math.round(style.darken() * 255);
+    if (alpha > 0) g.fill(x0, y0, x1, y1, (alpha << 24) | 0x080A0E);
+  }
+
+  private void drawLayer(
+    GuiGraphics g,
+    AdvTab tab,
+    TabStyle.Layer layer,
+    int x0,
+    int y0,
+    int x1,
+    int y1
+  ) {
+    ResourceLocation texture = layer.texture();
+    RenderSystem.enableBlend();
+    g.setColor(1f, 1f, 1f, layer.alpha());
+
+    if (layer.stretch()) {
+      g.blit(texture, x0, y0, 0, 0, x1 - x0, y1 - y0, x1 - x0, y1 - y0);
+    } else {
+      float scale = 1f + (tab.zoom - 1f) * layer.parallax();
+      int size = Math.max(4, Math.round(layer.tileSize() * scale));
+      double time = Util.getMillis() / 1000.0;
+      double ox = tab.panX * layer.parallax() + time * layer.scroll().x;
+      double oy = tab.panY * layer.parallax() + time * layer.scroll().y;
+      int startX = x0 + (int) Mth.positiveModulo(ox, size) - size;
+      int startY = y0 + (int) Mth.positiveModulo(oy, size) - size;
+      for (int ty = startY; ty < y1; ty += size) {
+        for (int tx = startX; tx < x1; tx += size) {
+          g.blit(texture, tx, ty, 0, 0, size, size, size, size);
+        }
+      }
+    }
+
+    g.setColor(1f, 1f, 1f, 1f);
+    RenderSystem.disableBlend();
+  }
+
   private static void drawConnector(
     GuiGraphics g,
-    DisplayInfo from,
-    DisplayInfo to,
+    AdvTab tab,
+    AdvancementNode from,
+    AdvancementNode to,
     int color
   ) {
-    int px = nx(from) + NODE / 2,
-      py = ny(from) + NODE / 2;
-    int cx = nx(to) + NODE / 2,
-      cy = ny(to) + NODE / 2;
-    int mid = nx(to) - (GAP_X - NODE) / 2;
+    int w = tab.style.lineWidth();
+    int lo = w / 2,
+      hi = w - lo;
+    int px = nx(tab, from) + NODE / 2,
+      py = ny(tab, from) + NODE / 2;
+    int cx = nx(tab, to) + NODE / 2,
+      cy = ny(tab, to) + NODE / 2;
 
-    g.fill(Math.min(px, mid), py - 1, Math.max(px, mid) + 1, py + 1, color);
-    g.fill(mid - 1, Math.min(py, cy), mid + 1, Math.max(py, cy) + 1, color);
-    g.fill(Math.min(mid, cx), cy - 1, Math.max(mid, cx) + 1, cy + 1, color);
+    if (tab.style.lineStyle() == TabStyle.LineStyle.STRAIGHT) {
+      int steps = Math.max(Math.abs(cx - px), Math.abs(cy - py));
+      for (int i = 0; i <= steps; i++) {
+        int x = px + Math.round((cx - px) * (i / (float) Math.max(1, steps)));
+        int y = py + Math.round((cy - py) * (i / (float) Math.max(1, steps)));
+        g.fill(x - lo, y - lo, x + hi, y + hi, color);
+      }
+      return;
+    }
+
+    int mid = nx(tab, to) - Math.round(tab.style.spacing().x - NODE) / 2;
+    g.fill(Math.min(px, mid), py - lo, Math.max(px, mid) + hi, py + hi, color);
+    g.fill(mid - lo, Math.min(py, cy), mid + hi, Math.max(py, cy) + hi, color);
+    g.fill(Math.min(mid, cx), cy - lo, Math.max(mid, cx) + hi, cy + hi, color);
   }
 
   private void drawNode(
     GuiGraphics g,
+    AdvTab tab,
     AdvancementNode node,
     DisplayInfo d,
     int x,
     int y
   ) {
     boolean isDone = done(node);
-    int accent = accent(d.getType());
-    int border = isDone ? accent : LOCKED;
-    int fill = isDone ? darkTint(accent) : LOCKED_FILL;
+    int accent = tab.style.accent(d.getType());
+    var sprites = tab.style.frame(d.getType());
 
-    switch (d.getType()) {
+    if (sprites.isPresent()) {
+      ResourceLocation texture = isDone
+        ? sprites.get().obtained()
+        : sprites.get().locked().orElse(sprites.get().obtained());
+      boolean grey = !isDone && sprites.get().locked().isEmpty();
+      RenderSystem.enableBlend();
+      if (grey) g.setColor(0.45f, 0.45f, 0.45f, 1f);
+      g.blit(texture, x, y, 0, 0, NODE, NODE, NODE, NODE);
+      g.setColor(1f, 1f, 1f, 1f);
+      RenderSystem.disableBlend();
+    } else {
+      drawProceduralFrame(
+        g,
+        d.getType(),
+        x,
+        y,
+        isDone ? accent : LOCKED,
+        isDone ? darkTint(accent) : LOCKED_FILL
+      );
+    }
+
+    g.renderFakeItem(d.getIcon(), x + 4, y + 4);
+    if (node == focused) g.renderOutline(
+      x - 4,
+      y - 4,
+      NODE + 8,
+      NODE + 8,
+      TEXT
+    );
+
+    if (!matches(node)) {
+      g.pose().pushPose();
+      g.pose().translate(0, 0, 250);
+      g.fill(x - 3, y - 3, x + NODE + 3, y + NODE + 3, 0xC00C0E12);
+      g.pose().popPose();
+    }
+  }
+
+  private static void drawProceduralFrame(
+    GuiGraphics g,
+    AdvancementType type,
+    int x,
+    int y,
+    int border,
+    int fill
+  ) {
+    switch (type) {
       case TASK -> {
         g.fill(x, y, x + NODE, y + NODE, border);
         g.fill(x + 2, y + 2, x + NODE - 2, y + NODE - 2, fill);
@@ -505,22 +633,6 @@ public class ModAdvancementScreen
           (border & 0x00FFFFFF) | 0x80000000
         );
       }
-    }
-
-    g.renderFakeItem(d.getIcon(), x + 4, y + 4);
-    if (node == focused) g.renderOutline(
-      x - 4,
-      y - 4,
-      NODE + 8,
-      NODE + 8,
-      TEXT
-    );
-
-    if (!matches(node)) {
-      g.pose().pushPose();
-      g.pose().translate(0, 0, 250);
-      g.fill(x - 3, y - 3, x + NODE + 3, y + NODE + 3, 0xC00C0E12);
-      g.pose().popPose();
     }
   }
 
@@ -555,7 +667,7 @@ public class ModAdvancementScreen
       d
         .getTitle()
         .copy()
-        .withColor(accent(d.getType()) & 0x00FFFFFF)
+        .withColor(selected.style.accent(d.getType()) & 0x00FFFFFF)
         .getVisualOrderText()
     );
     lines.addAll(font.split(d.getDescription(), 180));
@@ -576,7 +688,7 @@ public class ModAdvancementScreen
     int x0 = width - DETAILS_W,
       x = x0 + 10,
       w = DETAILS_W - 20;
-    int accent = accent(d.getType());
+    int accent = selected.style.accent(d.getType());
     boolean isDone = done(node);
 
     g.fill(x0, 0, width, height, PANEL);
@@ -684,9 +796,8 @@ public class ModAdvancementScreen
 
     if (mx < SIDEBAR_W && my >= TABS_Y) {
       int index = (int) ((my - TABS_Y + sidebarScroll) / TAB_H);
-      List<AdvTab> list = List.copyOf(tabs.values());
-      if (index >= 0 && index < list.size()) {
-        select(list.get(index));
+      if (index >= 0 && index < orderedTabs.size()) {
+        select(orderedTabs.get(index));
         return true;
       }
       return false;
@@ -735,7 +846,7 @@ public class ModAdvancementScreen
     double scrollY
   ) {
     if (mx < SIDEBAR_W) {
-      double max = Math.max(0, tabs.size() * TAB_H - (height - TABS_Y));
+      double max = Math.max(0, orderedTabs.size() * TAB_H - (height - TABS_Y));
       sidebarScroll = Mth.clamp(sidebarScroll - scrollY * 12, 0, max);
       return true;
     }
