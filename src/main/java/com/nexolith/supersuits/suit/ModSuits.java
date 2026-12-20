@@ -13,15 +13,21 @@ public final class ModSuits {
 
   public static final SuitType MARK_I = register(
     "mark_i",
-    DeliveryMethod.FLY_TO
+    DeliveryMethod.FLY_TO,
+    0x5AB4FF
   );
   public static final SuitType VANGUARD = register(
     "vanguard",
-    DeliveryMethod.DROP_POD
+    DeliveryMethod.DROP_POD,
+    0xFFB347
   );
 
-  private static SuitType register(String path, DeliveryMethod delivery) {
-    SuitType type = new SuitType(SuperSuits.id(path), delivery);
+  private static SuitType register(
+    String path,
+    DeliveryMethod delivery,
+    int hudColor
+  ) {
+    SuitType type = new SuitType(SuperSuits.id(path), delivery, hudColor);
     SUITS.put(type.id(), type);
     return type;
   }

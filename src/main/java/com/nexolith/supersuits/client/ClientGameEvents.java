@@ -15,7 +15,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = SuperSuits.MOD_ID, value = Dist.CLIENT)
 public final class ClientGameEvents {
-
   @SubscribeEvent
   static void onTick(ClientTickEvent.Post event) {
     Minecraft mc = Minecraft.getInstance();
@@ -32,5 +31,6 @@ public final class ClientGameEvents {
   @SubscribeEvent
   static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
     ClientSuitData.set(List.of());
+    SuitHud.reset();
   }
 }
