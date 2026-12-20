@@ -52,7 +52,6 @@ final class DropPodEffects {
     }
   }
 
-  // ---------- server: sounds ----------
 
   private void serverEvent(DropPodEntity.State state, int t) {
     switch (state) {
@@ -65,17 +64,17 @@ final class DropPodEffects {
             sound(ModSounds.POD_LAND, 4f, 1f);
             sound(ModSounds.POD_IMPACT, 2f, 1f);
           }
-          case T_OPEN -> sound(ModSounds.POD_SERVO, 0.8f, 1.6f); // latch
+          case T_OPEN -> sound(ModSounds.POD_SERVO, 0.8f, 1.6f);
           case T_OPEN + 4 -> sound(ModSounds.POD_HISS, 1.5f, 0.8f); // cap pressure release
           case T_OPEN + 10 -> sound(ModSounds.POD_HISS, 1f, 1.2f); // side vents
-          case T_OPEN + 14 -> sound(ModSounds.POD_SERVO, 1.2f, 0.7f); // doors
+          case T_OPEN + 14 -> sound(ModSounds.POD_SERVO, 1.2f, 0.7f);
           case T_OPEN + 36 -> sound(ModSounds.POD_CLUNK, 1f, 1f); // doors stop
-          case T_EJECT -> sound(ModSounds.POD_SERVO, 1f, 0.8f); // carriage
+          case T_EJECT -> sound(ModSounds.POD_SERVO, 1f, 0.8f);
           case T_EJECT + 18 -> sound(ModSounds.POD_SERVO_IN, 1f, 0.8f); // posts drop
           case T_EJECT + 26 -> sound(ModSounds.POD_CLUNK, 1.2f, 0.8f); // posts hit ground
           case T_EJECT + 28 -> sound(ModSounds.POD_SERVO, 1f, 0.6f); // platform lowers
           case T_EJECT + 44 -> {
-            // clamps release
+            release
             sound(ModSounds.POD_HISS, 1.2f, 1.4f);
             sound(ModSounds.POD_CLUNK, 1f, 1.3f);
           }
@@ -92,7 +91,7 @@ final class DropPodEffects {
           case 20 -> sound(ModSounds.POD_SERVO_IN, 1f, 0.75f); // carriage in
           case 26 -> sound(ModSounds.POD_SERVO, 1.2f, 0.65f); // doors
           case 39 -> {
-            // door slam
+           
             sound(ModSounds.POD_CLUNK, 1.4f, 0.9f);
             sound(ModSounds.POD_IMPACT, 1f, 1.2f);
           }
@@ -128,7 +127,6 @@ final class DropPodEffects {
       );
   }
 
-  // ---------- client: one-shot effects ----------
 
   private void clientEvent(DropPodEntity.State state, int t) {
     switch (state) {
@@ -178,7 +176,6 @@ final class DropPodEffects {
     }
   }
 
-  // ---------- client: continuous effects ----------
 
   void clientTick(DropPodEntity.State state, int t) {
     switch (state) {
@@ -231,7 +228,6 @@ final class DropPodEffects {
     }
   }
 
-  // ---------- effect building blocks ----------
 
   private void impact() {
     Vec3 c = pod.position();
@@ -418,7 +414,6 @@ final class DropPodEffects {
     }
   }
 
-  // ---------- helpers ----------
 
   /** Model-space pixel position (Blockbench coordinates) to a world position. */
   private Vec3 at(double x, double y, double z) {
