@@ -27,11 +27,7 @@
       "translate": "advancements.supersuits.suits.ace_pilot.title"
     }
   },
-  "requirements": [
-    [
-      "elytra"
-    ]
-  ],
+  "requirements": [["elytra"]],
   "rewards": {
     "experience": 250
   },

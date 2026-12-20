@@ -1,9 +1,11 @@
 package com.nexolith.supersuits.client;
 
 import com.nexolith.supersuits.SuperSuits;
+import com.nexolith.supersuits.block.entity.ModBlockEntities;
 import com.nexolith.supersuits.client.hud.SuitHud;
 import com.nexolith.supersuits.client.particle.PodParticle;
 import com.nexolith.supersuits.client.renderer.DropPodRenderer;
+import com.nexolith.supersuits.client.renderer.SuitGantryRenderer;
 import com.nexolith.supersuits.entity.ModEntities;
 import com.nexolith.supersuits.particle.ModParticles;
 import net.neoforged.api.distmarker.Dist;
@@ -28,6 +30,10 @@ public final class ClientModEvents {
     event.registerEntityRenderer(
       ModEntities.DROP_POD.get(),
       DropPodRenderer::new
+    );
+    event.registerBlockEntityRenderer(
+      ModBlockEntities.SUIT_GANTRY.get(),
+      SuitGantryRenderer::new
     );
   }
 

@@ -26,10 +26,6 @@
       "translate": "advancements.supersuits.suits.raw_materials.title"
     }
   },
-  "requirements": [
-    [
-      "iron"
-    ]
-  ],
+  "requirements": [["iron"]],
   "sends_telemetry_event": true
 }

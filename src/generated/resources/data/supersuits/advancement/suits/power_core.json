@@ -26,10 +26,6 @@
       "translate": "advancements.supersuits.suits.power_core.title"
     }
   },
-  "requirements": [
-    [
-      "core"
-    ]
-  ],
+  "requirements": [["core"]],
   "sends_telemetry_event": true
 }

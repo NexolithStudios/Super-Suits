@@ -26,10 +26,6 @@
       "translate": "advancements.supersuits.suits.plating.title"
     }
   },
-  "requirements": [
-    [
-      "plating"
-    ]
-  ],
+  "requirements": [["plating"]],
   "sends_telemetry_event": true
 }

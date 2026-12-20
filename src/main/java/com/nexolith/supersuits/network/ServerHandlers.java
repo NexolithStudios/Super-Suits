@@ -1,14 +1,16 @@
 package com.nexolith.supersuits.network;
 
 import com.nexolith.supersuits.ModTags;
+import com.nexolith.supersuits.block.entity.SuitGantryBlockEntity;
 import com.nexolith.supersuits.data.OwnedSuit;
 import com.nexolith.supersuits.data.SuitOwnership;
-import com.nexolith.supersuits.entity.DropPodEntity;
 import com.nexolith.supersuits.item.ModComponents;
-import com.nexolith.supersuits.suit.DeliveryMethod;
 import com.nexolith.supersuits.suit.ModSuits;
+import com.nexolith.supersuits.suit.SuitPieces;
 import com.nexolith.supersuits.suit.SuitType;
+import java.util.List;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -49,13 +51,32 @@ final class ServerHandlers {
     if (owned == null) return;
 
     SuitType type = ModSuits.get(owned.suitId());
-    if (type == null) return;
+    ServerLevel level = player.server.getLevel(owned.gantry().dimension());
+    SuitGantryBlockEntity gantry =
+      level != null &&
+      level.getBlockEntity(owned.gantry().pos()) instanceof
+        SuitGantryBlockEntity found
+        ? found
+        : null;
 
-    // Phase 2: verify gantry still holds the suit and take it off
+    // The gantry was broken, emptied, or now holds a different suit
+    if (
+      type == null ||
+      gantry == null ||
+      !gantry.canUse(player) ||
+      gantry.completeSuit() != type
+    ) {
+      SuitOwnership.unbind(player, owned.gantry());
+      player.displayClientMessage(
+        Component.translatable("message.supersuits.suit_missing"),
+        true
+      );
+      return;
+    }
 
-    if (type.delivery() == DeliveryMethod.DROP_POD) DropPodEntity.deploy(
-      player
-    );
+    List<ItemStack> suit = gantry.takeSuit();
+    // Phase 3: FLY_TO sends a flying suit, DROP_POD delivers it in a pod. For now it's equipped instantly.
+    SuitPieces.equip(player, suit);
 
     player.displayClientMessage(
       Component.translatable("message.supersuits.calling", type.displayName()),

@@ -1,4 +1,17 @@
 {
+  "itemGroup.supersuits": "Super Suits",
+
+  "block.supersuits.suit_gantry": "Suit Gantry",
+
+  "item.supersuits.mark_i_helmet": "Mark I Helmet",
+  "item.supersuits.mark_i_chestplate": "Mark I Chestplate",
+  "item.supersuits.mark_i_leggings": "Mark I Leggings",
+  "item.supersuits.mark_i_boots": "Mark I Boots",
+  "item.supersuits.vanguard_helmet": "Vanguard Helmet",
+  "item.supersuits.vanguard_chestplate": "Vanguard Chestplate",
+  "item.supersuits.vanguard_leggings": "Vanguard Leggings",
+  "item.supersuits.vanguard_boots": "Vanguard Boots",
+
   "key.categories.supersuits": "Super Suits",
   "key.supersuits.toggle_mask": "Toggle Mask",
   "key.supersuits.suit_menu": "Call Suit",
@@ -7,6 +20,13 @@
   "screen.supersuits.no_suits": "No suits bound to you",
 
   "message.supersuits.calling": "Calling %s...",
+  "message.supersuits.gantry.not_owner": "This gantry belongs to someone else",
+  "message.supersuits.gantry.slot_full": "That slot is already filled",
+  "message.supersuits.gantry.wrong_suit": "This gantry holds a different suit",
+  "message.supersuits.gantry.empty": "The gantry is empty",
+  "message.supersuits.gantry.incomplete": "The suit isn't complete yet",
+  "message.supersuits.gantry.bound": "%s bound to you",
+  "message.supersuits.suit_missing": "That suit is no longer at its gantry",
 
   "subtitles.supersuits.drop_pod.retro": "Drop pod retro-thrusters fire",
   "subtitles.supersuits.drop_pod.land": "Drop pod lands",

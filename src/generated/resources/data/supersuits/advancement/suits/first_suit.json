@@ -27,11 +27,7 @@
       "translate": "advancements.supersuits.suits.first_suit.title"
     }
   },
-  "requirements": [
-    [
-      "suit"
-    ]
-  ],
+  "requirements": [["suit"]],
   "rewards": {
     "experience": 50
   },
