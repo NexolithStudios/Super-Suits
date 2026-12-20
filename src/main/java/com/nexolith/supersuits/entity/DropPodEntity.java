@@ -123,12 +123,12 @@ public class DropPodEntity extends Entity implements GeoEntity {
     entityData.set(STATE_START, level.getGameTime());
   }
 
-  /** Drops an emppty pod 5 block in front of the player, facing them. */
+  /** Drops an empty pod five blocks in front of the player, facing them. */
   public static DropPodEntity deploy(ServerPlayer player) {
     return deploy(player, List.of());
   }
 
-  /** Drops a pod carrying the suit (head to feet) 5 blocks in front of the player, facing them. */
+  /** Drops a pod carrying the suit (head to feet) five blocks in front of the player, facing them. */
   public static DropPodEntity deploy(
     ServerPlayer player,
     List<ItemStack> suit
@@ -167,7 +167,6 @@ public class DropPodEntity extends Entity implements GeoEntity {
     return pod;
   }
 
-  // ---------- state ----------
 
   public State getState() {
     return State.values()[entityData.get(STATE)];
@@ -253,7 +252,6 @@ public class DropPodEntity extends Entity implements GeoEntity {
       : from.y - hit.getLocation().y;
   }
 
-  // ---------- ticking ----------
 
   @Override
   public void tick() {
@@ -336,7 +334,6 @@ public class DropPodEntity extends Entity implements GeoEntity {
     timelineTick = now;
   }
 
-  // ---------- interaction ----------
 
   /** Right-click also works: the owner takes the suit, and an empty pod is sent home. */
   @Override
@@ -362,7 +359,6 @@ public class DropPodEntity extends Entity implements GeoEntity {
     return getBoundingBox().inflate(2.5, 1.0, 2.5);
   }
 
-  // ---------- data ----------
 
   @Override
   protected void defineSynchedData(SynchedEntityData.Builder builder) {
@@ -403,7 +399,6 @@ public class DropPodEntity extends Entity implements GeoEntity {
     tag.putLong("PodStateStart", entityData.get(STATE_START));
   }
 
-  // ---------- GeckoLib ----------
 
   @Override
   public void registerControllers(

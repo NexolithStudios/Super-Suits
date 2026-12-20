@@ -114,7 +114,6 @@ public final class SuitHud {
     target = null;
   }
 
-  // ---------- ticking ----------
 
   public static void tick(Minecraft mc) {
     ticks++;
@@ -205,7 +204,6 @@ public final class SuitHud {
         : Math.max(0, player.getY() - below.getLocation().y);
   }
 
-  // ---------- rendering ----------
 
   public static void render(GuiGraphics g, DeltaTracker delta) {
     Minecraft mc = Minecraft.getInstance();
@@ -755,7 +753,6 @@ public final class SuitHud {
     }
   }
 
-  // ---------- helpers ----------
 
   /** Remaining durability, 0..1. Unbreakable pieces count as full. */
   private static float condition(ItemStack piece) {

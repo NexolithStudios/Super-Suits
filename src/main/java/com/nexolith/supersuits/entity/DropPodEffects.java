@@ -52,7 +52,6 @@ final class DropPodEffects {
     }
   }
 
-
   private void serverEvent(DropPodEntity.State state, int t) {
     switch (state) {
       case BRAKING -> {
@@ -74,7 +73,6 @@ final class DropPodEffects {
           case T_EJECT + 26 -> sound(ModSounds.POD_CLUNK, 1.2f, 0.8f); // posts hit ground
           case T_EJECT + 28 -> sound(ModSounds.POD_SERVO, 1f, 0.6f); // platform lowers
           case T_EJECT + 44 -> {
-            release
             sound(ModSounds.POD_HISS, 1.2f, 1.4f);
             sound(ModSounds.POD_CLUNK, 1f, 1.3f);
           }
@@ -91,7 +89,7 @@ final class DropPodEffects {
           case 20 -> sound(ModSounds.POD_SERVO_IN, 1f, 0.75f); // carriage in
           case 26 -> sound(ModSounds.POD_SERVO, 1.2f, 0.65f); // doors
           case 39 -> {
-           
+
             sound(ModSounds.POD_CLUNK, 1.4f, 0.9f);
             sound(ModSounds.POD_IMPACT, 1f, 1.2f);
           }
@@ -126,7 +124,6 @@ final class DropPodEffects {
         pitch * (0.95f + random.nextFloat() * 0.1f)
       );
   }
-
 
   private void clientEvent(DropPodEntity.State state, int t) {
     switch (state) {
@@ -175,7 +172,6 @@ final class DropPodEffects {
       }
     }
   }
-
 
   void clientTick(DropPodEntity.State state, int t) {
     switch (state) {
@@ -227,7 +223,6 @@ final class DropPodEffects {
       }
     }
   }
-
 
   private void impact() {
     Vec3 c = pod.position();
@@ -413,7 +408,6 @@ final class DropPodEffects {
       sparks(p, 2, 0.1);
     }
   }
-
 
   /** Model-space pixel position (Blockbench coordinates) to a world position. */
   private Vec3 at(double x, double y, double z) {

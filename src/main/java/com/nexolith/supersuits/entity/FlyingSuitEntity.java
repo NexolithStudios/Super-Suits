@@ -153,7 +153,6 @@ public class FlyingSuitEntity extends Entity implements GeoEntity {
       : null;
   }
 
-  // ---------- ticking ----------
 
   @Override
   public void tick() {
@@ -301,7 +300,6 @@ public class FlyingSuitEntity extends Entity implements GeoEntity {
     if (PHASE.equals(key)) phaseTicks = 0;
   }
 
-  // ---------- data ----------
 
   @Override
   protected void defineSynchedData(SynchedEntityData.Builder builder) {
@@ -326,7 +324,6 @@ public class FlyingSuitEntity extends Entity implements GeoEntity {
     ContainerHelper.saveAllItems(tag, pieces, registryAccess());
   }
 
-  // ---------- GeckoLib ----------
 
   @Override
   public void registerControllers(
