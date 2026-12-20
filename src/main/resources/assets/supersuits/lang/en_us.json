@@ -11,5 +11,9 @@
   "entity.supersuits.drop_pod": "Drop Pod",
 
   "suit.supersuits.mark_i": "Mark I",
-  "suit.supersuits.vanguard": "Vanguard"
+  "suit.supersuits.vanguard": "Vanguard",
+
+  "toast.supersuits.task": "ADVANCEMENT UNLOCKED",
+  "toast.supersuits.goal": "GOAL REACHED",
+  "toast.supersuits.challenge": "CHALLENGE COMPLETE"
 }
