@@ -90,7 +90,6 @@ public class PodParticle extends TextureSheetParticle {
         setColor(white, white, white);
       }
       default -> {
-        // SPARK
         lifetime = 10 + random.nextInt(12);
         size = 0.05f + random.nextFloat() * 0.04f;
         growth = 0.5f;

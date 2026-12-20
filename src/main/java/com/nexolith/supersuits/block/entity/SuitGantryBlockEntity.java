@@ -68,7 +68,6 @@ public class SuitGantryBlockEntity
     super(ModBlockEntities.SUIT_GANTRY.get(), pos, state);
   }
 
-  // ---------- queries ----------
 
   public ItemStack piece(int index) {
     return pieces.get(index);
@@ -97,7 +96,6 @@ public class SuitGantryBlockEntity
     return null;
   }
 
-  // ---------- interactions (server) ----------
 
   /** Right-click with a suit piece: slot it in. */
   public void insertPiece(ServerPlayer player, ItemStack stack) {
@@ -222,7 +220,6 @@ public class SuitGantryBlockEntity
     );
   }
 
-  // ---------- save + client sync ----------
 
   @Override
   protected void saveAdditional(
@@ -255,7 +252,6 @@ public class SuitGantryBlockEntity
     return ClientboundBlockEntityDataPacket.create(this);
   }
 
-  // ---------- GeckoLib ----------
 
   @Override
   public void registerControllers(

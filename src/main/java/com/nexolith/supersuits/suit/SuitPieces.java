@@ -18,6 +18,7 @@ public final class SuitPieces {
     EquipmentSlot.FEET,
   };
 
+  /** Returns the index of an armor slot in the suit piece ordering. */
   public static int index(EquipmentSlot slot) {
     return switch (slot) {
       case HEAD -> 0;
@@ -30,7 +31,12 @@ public final class SuitPieces {
     };
   }
 
-  /** The suit type if all four stacks are pieces of the same suit in the right slots, else null. */
+  /**
+   * Returns the suit type when all four stacks belong to the same suit and
+   * occupy the expected slots; otherwise, returns {@code null}.
+   *
+   * @param pieces stacks ordered head, chest, legs, feet
+   */
   public static @Nullable SuitType completeSuit(List<ItemStack> pieces) {
     SuitType type = null;
     for (int i = 0; i < 4; i++) {
