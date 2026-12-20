@@ -28,6 +28,8 @@
   "toast.supersuits.task": "ADVANCEMENT UNLOCKED",
   "toast.supersuits.goal": "GOAL REACHED",
   "toast.supersuits.challenge": "CHALLENGE COMPLETE",
+  "toast.supersuits.recipe": "RECIPE UNLOCKED",
+  "toast.supersuits.recipes": "%s RECIPES UNLOCKED",
 
   "advancement.supersuits.type.task": "TASK",
   "advancement.supersuits.type.goal": "GOAL",
