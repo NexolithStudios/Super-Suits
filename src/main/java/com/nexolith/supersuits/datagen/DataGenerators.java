@@ -13,6 +13,7 @@ import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 @EventBusSubscriber(modid = SuperSuits.MOD_ID)
 public final class DataGenerators {
+
   @SubscribeEvent
   static void gatherData(GatherDataEvent event) {
     DataGenerator generator = event.getGenerator();
@@ -36,6 +37,10 @@ public final class DataGenerators {
     generator.addProvider(
       event.includeClient(),
       new TabStyleProvider(output, lookup)
+    );
+    generator.addProvider(
+      event.includeClient(),
+      new AdvancementLangProvider(output, lookup)
     );
   }
 

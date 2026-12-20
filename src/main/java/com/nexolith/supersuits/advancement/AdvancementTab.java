@@ -4,8 +4,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.function.Consumer;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
@@ -85,13 +87,7 @@ public final class AdvancementTab {
         );
       }
 
-      String key =
-        "advancements." +
-        id.getNamespace() +
-        "." +
-        id.getPath().replace('/', '.') +
-        "." +
-        node.name;
+      String key = langKey(node.name);
       builder.display(
         node.icon,
         Component.translatableWithFallback(key + ".title", node.title),
@@ -120,6 +116,33 @@ public final class AdvancementTab {
     }
   }
 
+  private String langKey(String name) {
+    return (
+      "advancements." +
+      id.getNamespace() +
+      "." +
+      id.getPath().replace('/', '.') +
+      "." +
+      name
+    );
+  }
+
+  /** locale -> (translatation key -> text) for every manual translation in this tab. */
+  public Map<String, Map<String, String>> translations() {
+    Map<String, Map<String, String>> out = new TreeMap<>();
+    for (Node node : nodes) {
+      String key = langKey(node.name);
+      node.translations.forEach((locale, text) -> {
+        Map<String, String> lang = out.computeIfAbsent(locale, l ->
+          new TreeMap<>()
+        );
+        lang.put(key + ".title", text[0]);
+        if (text[1] != null) lang.put(key + ".description", text[1]);
+      });
+    }
+    return out;
+  }
+
   // ---------- nodes ----------
 
   public static final class Node {
@@ -136,6 +159,7 @@ public final class AdvancementTab {
     private boolean anyOf;
     private int xp;
     private @Nullable Vec2 position;
+    private final Map<String, String[]> translations = new LinkedHashMap<>();
 
     private Node(String name, @Nullable String parent) {
       this.name = name;
@@ -162,6 +186,31 @@ public final class AdvancementTab {
     public Node description(String description) {
       this.description = description;
       return this;
+    }
+
+    /** Manual translation, e.g. translate("ru_ru", "Сырьё", "Соберите железо..."). */
+    public Node translate(
+      String locale,
+      String title,
+      @Nullable String description
+    ) {
+      String code = locale.toLowerCase(Locale.ROOT);
+      if (!code.matches("[a-z]{2,3}_[a-z0-9]{2,4}")) {
+        throw new IllegalArgumentException(
+          "Bad locale '" +
+            locale +
+            "' on '" +
+            name +
+            "', expected a code like ru_ru or pt_br"
+        );
+      }
+      translations.put(code, new String[] { title, description });
+      return this;
+    }
+
+    /** Translates only the title. */
+    public Node translate(String locale, String title) {
+      return translate(locale, title, null);
     }
 
     public Node goal() {
