@@ -2,25 +2,23 @@ package com.nexolith.supersuits.entity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -32,6 +30,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class DropPodEntity extends Entity implements GeoEntity {
   public enum State {
     FALLING,
+    BRAKING,
     LANDED,
     DEPARTING,
   }
@@ -41,31 +40,52 @@ public class DropPodEntity extends Entity implements GeoEntity {
   private static final EntityDataAccessor<Long> STATE_START =
     SynchedEntityData.defineId(DropPodEntity.class, EntityDataSerializers.LONG);
 
-  // Tick timings, matched to the animation lengths
-  private static final int OPEN_SOUND = 20; // after land (1.0s)
-  private static final int EJECT_START = 50; // + open (1.5s)
-  private static final int CLAMPS_RELEASE = 78; // eject 1.4s in
-  public static final int READY = 86; // + eject (1.8s)
-  private static final int RISE_START = 44; // close (1.6s) + depart (0.6s)
-  private static final int DESPAWN = RISE_START + 100;
+  // Timeline in ticks, matched to the animation lengths
+  // LANDED:    land 1.2s | open 2.4s | eject 2.6s | idle_open
+  public static final int T_OPEN = 24;
+  public static final int T_EJECT = T_OPEN + 48;
+  public static final int READY = T_EJECT + 52;
+  // DEPARTING: close 2.4s | depart 1.0s | thrust
+  public static final int T_IGNITE = 48;
+  public static final int T_RISE = T_IGNITE + 20;
+  private static final int T_DESPAWN = T_RISE + 120;
+
+  private static final double BRAKE_HEIGHT = 24.0;
+  private static final double TERMINAL_SPEED = -2.5;
+  private static final double TOUCHDOWN_SPEED = -0.45;
 
   private static final RawAnimation FALLING_ANIM =
     RawAnimation.begin().thenLoop("falling");
+  private static final RawAnimation BRAKING_ANIM = RawAnimation.begin()
+    .thenPlay("deploy")
+    .thenLoop("braking");
   private static final RawAnimation LANDED_ANIM = RawAnimation.begin()
     .thenPlay("land")
     .thenPlay("open")
     .thenPlay("eject")
     .thenLoop("idle_open");
+  private static final RawAnimation IDLE_OPEN_ANIM =
+    RawAnimation.begin().thenLoop("idle_open");
   private static final RawAnimation DEPART_ANIM = RawAnimation.begin()
     .thenPlay("close")
     .thenPlay("depart")
     .thenLoop("thrust");
+  private static final RawAnimation THRUST_ANIM = RawAnimation.begin().thenLoop(
+    "thrust"
+  );
 
   private final AnimatableInstanceCache cache =
     GeckoLibUtil.createInstanceCache(this);
+  private final DropPodEffects effects = new DropPodEffects(this);
+
+  private State timelineState;
+  private int timelineTick = -1;
+  private State animState;
+  private RawAnimation animChoice = FALLING_ANIM;
 
   public DropPodEntity(EntityType<? extends DropPodEntity> type, Level level) {
     super(type, level);
+    entityData.set(STATE_START, level.getGameTime());
   }
 
   /** Drops a pod 5 blocks in front of the player, facing them. */
@@ -119,8 +139,23 @@ public class DropPodEntity extends Entity implements GeoEntity {
   }
 
   public void startDeparture() {
-    setState(State.DEPARTING);
-    sound(SoundEvents.PISTON_CONTRACT, 1f, 0.7f);
+    if (isReady()) setState(State.DEPARTING);
+  }
+
+  public double heightAboveGround(double max) {
+    Vec3 from = position();
+    BlockHitResult hit = level().clip(
+      new ClipContext(
+        from,
+        from.add(0, -max, 0),
+        ClipContext.Block.COLLIDER,
+        ClipContext.Fluid.ANY,
+        this
+      )
+    );
+    return hit.getType() == HitResult.Type.MISS
+      ? max
+      : from.y - hit.getLocation().y;
   }
 
   // ---------- ticking ----------
@@ -130,145 +165,69 @@ public class DropPodEntity extends Entity implements GeoEntity {
     super.tick();
     switch (getState()) {
       case FALLING -> tickFalling();
-      case LANDED -> tickLanded();
+      case BRAKING -> tickBraking();
+      case LANDED -> {
+      }
       case DEPARTING -> tickDeparting();
     }
+    runTimeline();
+    if (level().isClientSide) effects.clientTick(getState(), stateTicks());
   }
 
   private void tickFalling() {
-    setDeltaMovement(0, Math.max(getDeltaMovement().y - 0.08, -2.5), 0);
+    setDeltaMovement(
+      0,
+      Math.max(getDeltaMovement().y - 0.1, TERMINAL_SPEED),
+      0
+    );
     move(MoverType.SELF, getDeltaMovement());
+    if (level().isClientSide) return;
 
-    if (level().isClientSide) {
-      thrusterParticles();
-    } else if (onGround()) {
+    if (onGround()) {
       land();
+    } else if (heightAboveGround(BRAKE_HEIGHT + 2) <= BRAKE_HEIGHT) {
+      setState(State.BRAKING);
     }
+  }
+
+  private void tickBraking() {
+    double vy = getDeltaMovement().y;
+    vy =
+      vy < TOUCHDOWN_SPEED
+        ? Math.min(vy + 0.14, TOUCHDOWN_SPEED)
+        : TOUCHDOWN_SPEED;
+    setDeltaMovement(0, vy, 0);
+    move(MoverType.SELF, getDeltaMovement());
+    if (!level().isClientSide && onGround()) land();
   }
 
   private void land() {
     setDeltaMovement(Vec3.ZERO);
     setState(State.LANDED);
-
-    ServerLevel level = (ServerLevel) level();
-    var ground = level.getBlockState(blockPosition().below());
-    level.sendParticles(
-      new BlockParticleOption(ParticleTypes.BLOCK, ground),
-      getX(),
-      getY() + 0.2,
-      getZ(),
-      120,
-      2.0,
-      0.2,
-      2.0,
-      0.25
-    );
-    level.sendParticles(
-      ParticleTypes.CAMPFIRE_COSY_SMOKE,
-      getX(),
-      getY() + 0.5,
-      getZ(),
-      25,
-      1.8,
-      0.3,
-      1.8,
-      0.03
-    );
-    level.sendParticles(
-      ParticleTypes.EXPLOSION,
-      getX(),
-      getY() + 0.5,
-      getZ(),
-      3,
-      1.2,
-      0.2,
-      1.2,
-      0
-    );
-    level.playSound(
-      null,
-      getX(),
-      getY(),
-      getZ(),
-      SoundEvents.GENERIC_EXPLODE,
-      SoundSource.NEUTRAL,
-      1.2f,
-      1.3f
-    );
-  }
-
-  private void tickLanded() {
-    if (level().isClientSide) return;
-    int t = stateTicks();
-    if (t == OPEN_SOUND) sound(SoundEvents.PISTON_CONTRACT, 1f, 0.6f);
-    if (t == OPEN_SOUND + 8) sound(SoundEvents.IRON_DOOR_OPEN, 1f, 0.7f);
-    if (t == EJECT_START) sound(SoundEvents.PISTON_EXTEND, 1f, 0.8f);
-    if (t == CLAMPS_RELEASE) sound(SoundEvents.IRON_TRAPDOOR_OPEN, 1f, 1.2f);
   }
 
   private void tickDeparting() {
     int t = stateTicks();
-    if (t < RISE_START) return;
-    if (t == RISE_START && !level().isClientSide) sound(
-      SoundEvents.FIREWORK_ROCKET_LAUNCH,
-      3f,
-      0.5f
-    );
+    if (t < T_RISE) return;
 
-    double vy = Math.min(getDeltaMovement().y + 0.04, 1.8);
+    double vy = Math.min(getDeltaMovement().y + 0.035, 1.6);
     setDeltaMovement(0, vy, 0);
     setPos(getX(), getY() + vy, getZ());
-
-    if (level().isClientSide) {
-      thrusterParticles();
-    } else if (t > DESPAWN) {
-      discard();
-    }
+    if (!level().isClientSide && t > T_DESPAWN) discard();
   }
 
-  private void thrusterParticles() {
-    float yaw = -getYRot() * Mth.DEG_TO_RAD;
-    for (int i = 0; i < 4; i++) {
-      Vec3 off = new Vec3(
-        (i & 1) == 0 ? 0.44 : -0.44,
-        0.4,
-        (i & 2) == 0 ? 0.44 : -0.44
-      ).yRot(yaw);
-      double x = getX() + off.x,
-        y = getY() + off.y,
-        z = getZ() + off.z;
-      level().addParticle(
-        ParticleTypes.SOUL_FIRE_FLAME,
-        x,
-        y,
-        z,
-        (random.nextDouble() - 0.5) * 0.05,
-        -0.3,
-        (random.nextDouble() - 0.5) * 0.05
-      );
-      if (random.nextInt(3) == 0) level().addParticle(
-        ParticleTypes.LARGE_SMOKE,
-        x,
-        y - 0.3,
-        z,
-        0,
-        -0.05,
-        0
-      );
+  /** Fires each timeline tick exactly once per side, without replaying old events after a reload. */
+  private void runTimeline() {
+    State state = getState();
+    int now = stateTicks();
+    if (state != timelineState) {
+      timelineTick = timelineState == null && now > 2 ? now : -1;
+      timelineState = state;
     }
-  }
-
-  private void sound(SoundEvent event, float volume, float pitch) {
-    level().playSound(
-      null,
-      getX(),
-      getY(),
-      getZ(),
-      event,
-      SoundSource.NEUTRAL,
-      volume,
-      pitch
-    );
+    for (int t = Math.max(timelineTick + 1, now - 4); t <= now; t++) {
+      effects.onEvent(state, t);
+    }
+    timelineTick = now;
   }
 
   // ---------- interaction ----------
@@ -286,6 +245,11 @@ public class DropPodEntity extends Entity implements GeoEntity {
     return true;
   }
 
+  @Override
+  public AABB getBoundingBoxForCulling() {
+    return getBoundingBox().inflate(2.5, 1.0, 2.5);
+  }
+
   // ---------- data ----------
 
   @Override
@@ -296,8 +260,14 @@ public class DropPodEntity extends Entity implements GeoEntity {
 
   @Override
   protected void readAdditionalSaveData(CompoundTag tag) {
-    entityData.set(STATE, tag.getByte("PodState"));
-    entityData.set(STATE_START, tag.getLong("PodStateStart"));
+    if (tag.contains("PodState")) entityData.set(
+      STATE,
+      tag.getByte("PodState")
+    );
+    if (tag.contains("PodStateStart")) entityData.set(
+      STATE_START,
+      tag.getLong("PodStateStart")
+    );
   }
 
   @Override
@@ -313,16 +283,26 @@ public class DropPodEntity extends Entity implements GeoEntity {
     AnimatableManager.ControllerRegistrar controllers
   ) {
     controllers.add(
-      new AnimationController<>(this, "main", 0, state ->
-        state.setAndContinue(
-          switch (getState()) {
-            case FALLING -> FALLING_ANIM;
-            case LANDED -> LANDED_ANIM;
-            case DEPARTING -> DEPART_ANIM;
-          }
-        )
+      new AnimationController<>(this, "main", 2, state ->
+        state.setAndContinue(chooseAnimation())
       )
     );
+  }
+
+  /** Picks the chain once per state, skipping intros if the pod was loaded mid-sequence. */
+  private RawAnimation chooseAnimation() {
+    State state = getState();
+    if (state != animState) {
+      animState = state;
+      int t = stateTicks();
+      animChoice = switch (state) {
+        case FALLING -> FALLING_ANIM;
+        case BRAKING -> BRAKING_ANIM;
+        case LANDED -> t >= READY ? IDLE_OPEN_ANIM : LANDED_ANIM;
+        case DEPARTING -> t >= T_RISE ? THRUST_ANIM : DEPART_ANIM;
+      };
+    }
+    return animChoice;
   }
 
   @Override

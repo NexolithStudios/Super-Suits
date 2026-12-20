@@ -9,6 +9,17 @@
 
   "message.supersuits.calling": "Calling %s...",
 
+  "subtitles.supersuits.drop_pod.retro": "Drop pod retro-thrusters fire",
+  "subtitles.supersuits.drop_pod.land": "Drop pod lands",
+  "subtitles.supersuits.drop_pod.impact": "Metal slams",
+  "subtitles.supersuits.drop_pod.hiss": "Pressure vents",
+  "subtitles.supersuits.drop_pod.servo": "Servos whir",
+  "subtitles.supersuits.drop_pod.servo_in": "Servos retract",
+  "subtitles.supersuits.drop_pod.clunk": "Metal clunks",
+  "subtitles.supersuits.drop_pod.ready": "Drop pod chimes",
+  "subtitles.supersuits.drop_pod.ignite": "Thrusters ignite",
+  "subtitles.supersuits.drop_pod.launch": "Drop pod launches",
+
   "entity.supersuits.drop_pod": "Drop Pod",
 
   "suit.supersuits.mark_i": "Mark I",

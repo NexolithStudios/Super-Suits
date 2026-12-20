@@ -2,14 +2,17 @@ package com.nexolith.supersuits.client;
 
 import com.nexolith.supersuits.SuperSuits;
 import com.nexolith.supersuits.client.hud.SuitHud;
+import com.nexolith.supersuits.client.particle.PodParticle;
 import com.nexolith.supersuits.client.renderer.DropPodRenderer;
 import com.nexolith.supersuits.entity.ModEntities;
+import com.nexolith.supersuits.particle.ModParticles;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 @EventBusSubscriber(modid = SuperSuits.MOD_ID, value = Dist.CLIENT)
@@ -34,6 +37,25 @@ public final class ClientModEvents {
       VanillaGuiLayers.CAMERA_OVERLAYS,
       SuperSuits.id("suit_hud"),
       SuitHud::render
+    );
+  }
+
+  @SubscribeEvent
+  static void registerParticles(RegisterParticleProvidersEvent event) {
+    event.registerSpriteSet(ModParticles.POD_FLAME.get(), s ->
+      new PodParticle.Provider(s, PodParticle.Kind.FLAME)
+    );
+    event.registerSpriteSet(ModParticles.POD_SMOKE.get(), s ->
+      new PodParticle.Provider(s, PodParticle.Kind.SMOKE)
+    );
+    event.registerSpriteSet(ModParticles.POD_DUST.get(), s ->
+      new PodParticle.Provider(s, PodParticle.Kind.DUST)
+    );
+    event.registerSpriteSet(ModParticles.POD_STEAM.get(), s ->
+      new PodParticle.Provider(s, PodParticle.Kind.STEAM)
+    );
+    event.registerSpriteSet(ModParticles.POD_SPARK.get(), s ->
+      new PodParticle.Provider(s, PodParticle.Kind.SPARK)
     );
   }
 }

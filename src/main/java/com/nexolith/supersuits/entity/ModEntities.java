@@ -16,7 +16,7 @@ public final class ModEntities {
     EntityType<DropPodEntity>
   > DROP_POD = ENTITIES.register("drop_pod", () ->
     EntityType.Builder.<DropPodEntity>of(DropPodEntity::new, MobCategory.MISC)
-      .sized(3.0f, 4.5f)
+      .sized(3.0f, 4.9f)
       .clientTrackingRange(10)
       .updateInterval(2)
       .fireImmune()
