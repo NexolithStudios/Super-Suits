@@ -1,8 +1,8 @@
 package com.nexolith.supersuits.datagen;
 
+import com.nexolith.customizableadvancements.api.AdvancementTab;
+import com.nexolith.customizableadvancements.api.TabStyle;
 import com.nexolith.supersuits.SuperSuits;
-import com.nexolith.supersuits.advancement.AdvancementTab;
-import com.nexolith.supersuits.advancement.TabStyle;
 import java.util.List;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.PlayerTrigger;

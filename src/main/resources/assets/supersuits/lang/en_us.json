@@ -5,7 +5,6 @@
 
   "screen.supersuits.call": "SUIT DEPLOYMENT",
   "screen.supersuits.no_suits": "No suits bound to you",
-  "screen.supersuits.advancements.search": "Search...",
 
   "message.supersuits.calling": "Calling %s...",
 
@@ -23,18 +22,5 @@
   "entity.supersuits.drop_pod": "Drop Pod",
 
   "suit.supersuits.mark_i": "Mark I",
-  "suit.supersuits.vanguard": "Vanguard",
-
-  "toast.supersuits.task": "ADVANCEMENT UNLOCKED",
-  "toast.supersuits.goal": "GOAL REACHED",
-  "toast.supersuits.challenge": "CHALLENGE COMPLETE",
-  "toast.supersuits.recipe": "RECIPE UNLOCKED",
-  "toast.supersuits.recipes": "%s RECIPES UNLOCKED",
-
-  "advancement.supersuits.type.task": "TASK",
-  "advancement.supersuits.type.goal": "GOAL",
-  "advancement.supersuits.type.challenge": "CHALLENGE",
-  "advancement.supersuits.complete": "Complete",
-  "advancement.supersuits.incomplete": "In progress",
-  "advancement.supersuits.criteria": "Criteria"
+  "suit.supersuits.vanguard": "Vanguard"
 }

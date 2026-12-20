@@ -1,7 +1,6 @@
 package com.nexolith.supersuits.client;
 
 import com.nexolith.supersuits.SuperSuits;
-import com.nexolith.supersuits.client.advancement.style.TabStyles;
 import com.nexolith.supersuits.client.hud.SuitHud;
 import com.nexolith.supersuits.client.particle.PodParticle;
 import com.nexolith.supersuits.client.renderer.DropPodRenderer;
@@ -11,7 +10,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
@@ -59,12 +57,5 @@ public final class ClientModEvents {
     event.registerSpriteSet(ModParticles.POD_SPARK.get(), s ->
       new PodParticle.Provider(s, PodParticle.Kind.SPARK)
     );
-  }
-
-  @SubscribeEvent
-  static void registerReloadListeners(
-    RegisterClientReloadListenersEvent event
-  ) {
-    event.registerReloadListener(TabStyles.INSTANCE);
   }
 }
