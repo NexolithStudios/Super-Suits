@@ -1,0 +1,31 @@
+{
+  "parent": "supersuits:suits/docked",
+  "criteria": {
+    "drop_pod": {
+      "conditions": {
+        "delivery": "drop_pod"
+      },
+      "trigger": "supersuits:suit_delivered"
+    }
+  },
+  "display": {
+    "description": {
+      "fallback": "Receive a suit by drop pod.",
+      "translate": "advancements.supersuits.suits.special_delivery.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "supersuits:vanguard_boots"
+    },
+    "title": {
+      "fallback": "Special Delivery",
+      "translate": "advancements.supersuits.suits.special_delivery.title"
+    }
+  },
+  "requirements": [
+    [
+      "drop_pod"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

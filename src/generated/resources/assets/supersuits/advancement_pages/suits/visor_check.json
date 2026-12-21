@@ -1,0 +1,8 @@
+{
+  "pages": [
+    {
+      "fallback": "Closing the faceplate boots the visor: compass, hull and armor readouts, flight data, and a targeting reticle that locks on well past arm's reach.",
+      "translate": "advancements.supersuits.suits.visor_check.page.1"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 package com.nexolith.supersuits;
 
+import com.nexolith.supersuits.advancement.ModTriggers;
 import com.nexolith.supersuits.block.ModBlocks;
 import com.nexolith.supersuits.block.entity.ModBlockEntities;
 import com.nexolith.supersuits.data.ModAttachments;
@@ -30,6 +31,7 @@ public class SuperSuits {
     ModItems.ITEMS.register(modBus);
     ModBlockEntities.BLOCK_ENTITIES.register(modBus);
     ModCreativeTabs.TABS.register(modBus);
+    ModTriggers.TRIGGERS.register(modBus);
     modBus.addListener(ModNetwork::register);
   }
 

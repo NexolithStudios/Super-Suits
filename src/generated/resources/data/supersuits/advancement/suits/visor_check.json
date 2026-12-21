@@ -1,0 +1,28 @@
+{
+  "parent": "supersuits:suits/suit_up",
+  "criteria": {
+    "mask": {
+      "trigger": "supersuits:mask_toggled"
+    }
+  },
+  "display": {
+    "description": {
+      "fallback": "Open or close your faceplate.",
+      "translate": "advancements.supersuits.suits.visor_check.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "supersuits:vanguard_helmet"
+    },
+    "title": {
+      "fallback": "Visor Check",
+      "translate": "advancements.supersuits.suits.visor_check.title"
+    }
+  },
+  "requirements": [
+    [
+      "mask"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

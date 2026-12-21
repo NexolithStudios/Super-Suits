@@ -1,7 +1,9 @@
 package com.nexolith.supersuits.entity;
 
+import com.nexolith.supersuits.advancement.ModTriggers;
 import com.nexolith.supersuits.sound.ModSounds;
 import com.nexolith.supersuits.suit.SuitPieces;
+import com.nexolith.supersuits.suit.SuitType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -167,7 +169,6 @@ public class DropPodEntity extends Entity implements GeoEntity {
     return pod;
   }
 
-
   public State getState() {
     return State.values()[entityData.get(STATE)];
   }
@@ -208,7 +209,9 @@ public class DropPodEntity extends Entity implements GeoEntity {
       suit.add(entityData.get(slot).copy());
       entityData.set(slot, ItemStack.EMPTY);
     }
+    SuitType type = SuitPieces.completeSuit(suit);
     SuitPieces.equip(player, suit);
+    if (type != null) ModTriggers.SUIT_DELIVERED.get().trigger(player, type);
     level().playSound(
       null,
       getX(),
@@ -251,7 +254,6 @@ public class DropPodEntity extends Entity implements GeoEntity {
       ? max
       : from.y - hit.getLocation().y;
   }
-
 
   @Override
   public void tick() {
@@ -334,7 +336,6 @@ public class DropPodEntity extends Entity implements GeoEntity {
     timelineTick = now;
   }
 
-
   /** Right-click also works: the owner takes the suit, and an empty pod is sent home. */
   @Override
   public InteractionResult interact(Player player, InteractionHand hand) {
@@ -358,7 +359,6 @@ public class DropPodEntity extends Entity implements GeoEntity {
   public AABB getBoundingBoxForCulling() {
     return getBoundingBox().inflate(2.5, 1.0, 2.5);
   }
-
 
   @Override
   protected void defineSynchedData(SynchedEntityData.Builder builder) {
@@ -398,7 +398,6 @@ public class DropPodEntity extends Entity implements GeoEntity {
     tag.putByte("PodState", entityData.get(STATE));
     tag.putLong("PodStateStart", entityData.get(STATE_START));
   }
-
 
   @Override
   public void registerControllers(

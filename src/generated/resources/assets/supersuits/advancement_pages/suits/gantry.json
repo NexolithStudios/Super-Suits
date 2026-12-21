@@ -1,0 +1,8 @@
+{
+  "pages": [
+    {
+      "fallback": "The gantry holds a suit between missions. Sneak with an empty hand to dock the suit you're wearing, or slot pieces in one at a time. A complete suit binds to you and can be called with G.",
+      "translate": "advancements.supersuits.suits.gantry.page.1"
+    }
+  ]
+}

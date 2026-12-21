@@ -8,12 +8,12 @@
     "announce_to_chat": false,
     "background": "minecraft:textures/block/polished_blackstone_bricks.png",
     "description": {
-      "fallback": "Gear up with Nexolith tech.",
+      "fallback": "Nexolith tech, ready to wear.",
       "translate": "advancements.supersuits.suits.root.description"
     },
     "icon": {
       "count": 1,
-      "id": "minecraft:iron_chestplate"
+      "id": "supersuits:mark_i_helmet"
     },
     "show_toast": false,
     "title": {
@@ -21,6 +21,10 @@
       "translate": "advancements.supersuits.suits.root.title"
     }
   },
-  "requirements": [["tick"]],
+  "requirements": [
+    [
+      "tick"
+    ]
+  ],
   "sends_telemetry_event": true
 }

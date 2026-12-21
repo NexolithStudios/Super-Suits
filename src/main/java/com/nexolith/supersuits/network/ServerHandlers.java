@@ -1,12 +1,14 @@
 package com.nexolith.supersuits.network;
 
 import com.nexolith.supersuits.ModTags;
+import com.nexolith.supersuits.advancement.ModTriggers;
 import com.nexolith.supersuits.block.entity.SuitGantryBlockEntity;
 import com.nexolith.supersuits.data.OwnedSuit;
 import com.nexolith.supersuits.data.SuitOwnership;
 import com.nexolith.supersuits.entity.DropPodEntity;
 import com.nexolith.supersuits.entity.FlyingSuitEntity;
 import com.nexolith.supersuits.item.ModComponents;
+import com.nexolith.supersuits.item.SuitArmorItem;
 import com.nexolith.supersuits.suit.ModSuits;
 import com.nexolith.supersuits.suit.SuitType;
 import java.util.List;
@@ -28,6 +30,10 @@ final class ServerHandlers {
 
     boolean open = !helmet.getOrDefault(ModComponents.MASK_OPEN.get(), false);
     helmet.set(ModComponents.MASK_OPEN.get(), open);
+    if (
+      player instanceof ServerPlayer serverPlayer &&
+      helmet.getItem() instanceof SuitArmorItem armor
+    ) ModTriggers.MASK_TOGGLED.get().trigger(serverPlayer, armor.suit());
     player
       .level()
       .playSound(

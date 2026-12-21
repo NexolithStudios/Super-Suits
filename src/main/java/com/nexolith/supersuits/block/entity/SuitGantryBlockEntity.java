@@ -1,5 +1,6 @@
 package com.nexolith.supersuits.block.entity;
 
+import com.nexolith.supersuits.advancement.ModTriggers;
 import com.nexolith.supersuits.data.OwnedSuit;
 import com.nexolith.supersuits.data.SuitOwnership;
 import com.nexolith.supersuits.item.ModComponents;
@@ -68,7 +69,6 @@ public class SuitGantryBlockEntity
     super(ModBlockEntities.SUIT_GANTRY.get(), pos, state);
   }
 
-
   public ItemStack piece(int index) {
     return pieces.get(index);
   }
@@ -95,7 +95,6 @@ public class SuitGantryBlockEntity
     }
     return null;
   }
-
 
   /** Right-click with a suit piece: slot it in. */
   public void insertPiece(ServerPlayer player, ItemStack stack) {
@@ -178,6 +177,7 @@ public class SuitGantryBlockEntity
     SuitType complete = completeSuit();
     if (complete != null) {
       SuitOwnership.bind(player, new OwnedSuit(complete.id(), globalPos()));
+      ModTriggers.SUIT_DOCKED.get().trigger(player, complete);
       triggerAnim("main", "receive");
       message(player, "bound", complete.displayName());
     } else {
@@ -220,7 +220,6 @@ public class SuitGantryBlockEntity
     );
   }
 
-
   @Override
   protected void saveAdditional(
     CompoundTag tag,
@@ -251,7 +250,6 @@ public class SuitGantryBlockEntity
   public Packet<ClientGamePacketListener> getUpdatePacket() {
     return ClientboundBlockEntityDataPacket.create(this);
   }
-
 
   @Override
   public void registerControllers(

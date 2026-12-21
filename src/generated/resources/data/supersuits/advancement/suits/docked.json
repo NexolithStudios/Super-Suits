@@ -1,0 +1,28 @@
+{
+  "parent": "supersuits:suits/gantry",
+  "criteria": {
+    "docked": {
+      "trigger": "supersuits:suit_docked"
+    }
+  },
+  "display": {
+    "description": {
+      "fallback": "Store a complete suit in a gantry.",
+      "translate": "advancements.supersuits.suits.docked.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "supersuits:mark_i_leggings"
+    },
+    "title": {
+      "fallback": "Docked",
+      "translate": "advancements.supersuits.suits.docked.title"
+    }
+  },
+  "requirements": [
+    [
+      "docked"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

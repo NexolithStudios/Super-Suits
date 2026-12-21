@@ -1,0 +1,31 @@
+{
+  "parent": "supersuits:suits/docked",
+  "criteria": {
+    "flew_in": {
+      "conditions": {
+        "delivery": "fly_to"
+      },
+      "trigger": "supersuits:suit_delivered"
+    }
+  },
+  "display": {
+    "description": {
+      "fallback": "Call a suit that flies to you.",
+      "translate": "advancements.supersuits.suits.incoming.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "supersuits:mark_i_boots"
+    },
+    "title": {
+      "fallback": "Incoming!",
+      "translate": "advancements.supersuits.suits.incoming.title"
+    }
+  },
+  "requirements": [
+    [
+      "flew_in"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

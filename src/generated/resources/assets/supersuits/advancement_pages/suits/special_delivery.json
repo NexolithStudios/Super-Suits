@@ -1,0 +1,8 @@
+{
+  "pages": [
+    {
+      "fallback": "Heavy frames like the Vanguard are too much to fly. They come down in an NS-01 drop pod, which brakes hard, lands in front of you, and lowers the suit on its cradle. Walk in.",
+      "translate": "advancements.supersuits.suits.special_delivery.page.1"
+    }
+  ]
+}

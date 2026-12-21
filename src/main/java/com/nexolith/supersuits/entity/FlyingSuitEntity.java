@@ -1,5 +1,6 @@
 package com.nexolith.supersuits.entity;
 
+import com.nexolith.supersuits.advancement.ModTriggers;
 import com.nexolith.supersuits.particle.ModParticles;
 import com.nexolith.supersuits.sound.ModSounds;
 import com.nexolith.supersuits.suit.ModSuits;
@@ -153,7 +154,6 @@ public class FlyingSuitEntity extends Entity implements GeoEntity {
       : null;
   }
 
-
   @Override
   public void tick() {
     super.tick();
@@ -216,10 +216,14 @@ public class FlyingSuitEntity extends Entity implements GeoEntity {
 
     if (phaseTicks == 22) sound(ModSounds.POD_HISS, 0.8f, 1.5f); // faceplate seals
     if (phaseTicks >= WRAP_TICKS) {
-      if (target instanceof ServerPlayer serverPlayer) SuitPieces.equip(
-        serverPlayer,
-        new ArrayList<>(pieces)
-      );
+      if (target instanceof ServerPlayer serverPlayer) {
+        SuitPieces.equip(serverPlayer, new ArrayList<>(pieces));
+        SuitType type = ModSuits.get(suitId());
+        if (type != null) ModTriggers.SUIT_DELIVERED.get().trigger(
+          serverPlayer,
+          type
+        );
+      }
       for (int i = 0; i < 4; i++) pieces.set(i, ItemStack.EMPTY);
       sound(ModSounds.POD_CLUNK, 1f, 1.4f);
       discard();
@@ -300,7 +304,6 @@ public class FlyingSuitEntity extends Entity implements GeoEntity {
     if (PHASE.equals(key)) phaseTicks = 0;
   }
 
-
   @Override
   protected void defineSynchedData(SynchedEntityData.Builder builder) {
     builder.define(SUIT_ID, "");
@@ -323,7 +326,6 @@ public class FlyingSuitEntity extends Entity implements GeoEntity {
     if (owner != null) tag.putUUID("Owner", owner);
     ContainerHelper.saveAllItems(tag, pieces, registryAccess());
   }
-
 
   @Override
   public void registerControllers(

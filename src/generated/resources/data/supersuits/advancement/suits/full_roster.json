@@ -1,0 +1,44 @@
+{
+  "parent": "supersuits:suits/visor_check",
+  "criteria": {
+    "mark_i": {
+      "conditions": {
+        "suit": "supersuits:mark_i"
+      },
+      "trigger": "supersuits:suit_equipped"
+    },
+    "vanguard": {
+      "conditions": {
+        "suit": "supersuits:vanguard"
+      },
+      "trigger": "supersuits:suit_equipped"
+    }
+  },
+  "display": {
+    "description": {
+      "fallback": "Wear every suit Nexolith makes.",
+      "translate": "advancements.supersuits.suits.full_roster.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "supersuits:vanguard_chestplate"
+    },
+    "title": {
+      "fallback": "Full Roster",
+      "translate": "advancements.supersuits.suits.full_roster.title"
+    }
+  },
+  "requirements": [
+    [
+      "mark_i"
+    ],
+    [
+      "vanguard"
+    ]
+  ],
+  "rewards": {
+    "experience": 250
+  },
+  "sends_telemetry_event": true
+}

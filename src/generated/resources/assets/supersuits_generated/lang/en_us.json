@@ -1,0 +1,15 @@
+{
+  "advancements.supersuits.suits.docked.criteria.docked": "Dock a complete suit",
+  "advancements.supersuits.suits.full_roster.criteria.mark_i": "Wear the Mark I",
+  "advancements.supersuits.suits.full_roster.criteria.vanguard": "Wear the Vanguard",
+  "advancements.supersuits.suits.gantry.criteria.placed": "Place a Suit Gantry",
+  "advancements.supersuits.suits.gantry.page.1": "The gantry holds a suit between missions. Sneak with an empty hand to dock the suit you're wearing, or slot pieces in one at a time. A complete suit binds to you and can be called with G.",
+  "advancements.supersuits.suits.incoming.criteria.flew_in": "Catch a suit in flight",
+  "advancements.supersuits.suits.incoming.page.1": "Lightweight frames like the Mark I fly themselves to their owner on boot thrusters, then open up and close around you mid-stride. Stand still; it aims for you.",
+  "advancements.supersuits.suits.root.page.1": "Nexolith Studios builds suits for people who would rather not be the softest thing in the room. Every frame is modular, every plate replaceable, and every suit answers to one owner.",
+  "advancements.supersuits.suits.special_delivery.criteria.drop_pod": "Step into a pod-delivered suit",
+  "advancements.supersuits.suits.special_delivery.page.1": "Heavy frames like the Vanguard are too much to fly. They come down in an NS-01 drop pod, which brakes hard, lands in front of you, and lowers the suit on its cradle. Walk in.",
+  "advancements.supersuits.suits.suit_up.criteria.suit": "Wear a complete suit",
+  "advancements.supersuits.suits.visor_check.criteria.mask": "Toggle the faceplate",
+  "advancements.supersuits.suits.visor_check.page.1": "Closing the faceplate boots the visor: compass, hull and armor readouts, flight data, and a targeting reticle that locks on well past arm's reach."
+}

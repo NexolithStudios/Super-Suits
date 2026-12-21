@@ -1,0 +1,32 @@
+{
+  "parent": "supersuits:suits/root",
+  "criteria": {
+    "suit": {
+      "trigger": "supersuits:suit_equipped"
+    }
+  },
+  "display": {
+    "description": {
+      "fallback": "Wear all four pieces of a suit.",
+      "translate": "advancements.supersuits.suits.suit_up.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "supersuits:mark_i_chestplate"
+    },
+    "title": {
+      "fallback": "Suit Up",
+      "translate": "advancements.supersuits.suits.suit_up.title"
+    }
+  },
+  "requirements": [
+    [
+      "suit"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  },
+  "sends_telemetry_event": true
+}

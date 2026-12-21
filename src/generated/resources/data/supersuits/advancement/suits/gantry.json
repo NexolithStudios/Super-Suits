@@ -1,0 +1,36 @@
+{
+  "parent": "supersuits:suits/suit_up",
+  "criteria": {
+    "placed": {
+      "conditions": {
+        "location": [
+          {
+            "block": "supersuits:suit_gantry",
+            "condition": "minecraft:block_state_property"
+          }
+        ]
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "display": {
+    "description": {
+      "fallback": "Place a Suit Gantry.",
+      "translate": "advancements.supersuits.suits.gantry.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "supersuits:suit_gantry"
+    },
+    "title": {
+      "fallback": "Suit Gantry",
+      "translate": "advancements.supersuits.suits.gantry.title"
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
