@@ -9,10 +9,7 @@
     {
       "alpha": 0.35,
       "parallax": 0.4,
-      "scroll": [
-        6.0,
-        2.0
-      ],
+      "scroll": [6.0, 2.0],
       "texture": "minecraft:textures/block/tinted_glass.png",
       "tile_size": 32
     }
@@ -29,38 +26,14 @@
   },
   "order": 0,
   "positions": {
-    "supersuits:suits/docked": [
-      3.0,
-      0.8
-    ],
-    "supersuits:suits/full_roster": [
-      3.0,
-      -0.8
-    ],
-    "supersuits:suits/gantry": [
-      2.0,
-      0.8
-    ],
-    "supersuits:suits/incoming": [
-      4.0,
-      0.2
-    ],
-    "supersuits:suits/root": [
-      0.0,
-      0.0
-    ],
-    "supersuits:suits/special_delivery": [
-      4.0,
-      1.4
-    ],
-    "supersuits:suits/suit_up": [
-      1.0,
-      0.0
-    ],
-    "supersuits:suits/visor_check": [
-      2.0,
-      -0.8
-    ]
+    "supersuits:suits/docked": [3.0, 0.8],
+    "supersuits:suits/full_roster": [3.0, -0.8],
+    "supersuits:suits/gantry": [2.0, 0.8],
+    "supersuits:suits/incoming": [4.0, 0.2],
+    "supersuits:suits/root": [0.0, 0.0],
+    "supersuits:suits/special_delivery": [4.0, 1.4],
+    "supersuits:suits/suit_up": [1.0, 0.0],
+    "supersuits:suits/visor_check": [2.0, -0.8]
   },
   "title_color": "#FF00E5FF"
 }

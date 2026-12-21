@@ -29,14 +29,7 @@
       "translate": "advancements.supersuits.suits.full_roster.title"
     }
   },
-  "requirements": [
-    [
-      "mark_i"
-    ],
-    [
-      "vanguard"
-    ]
-  ],
+  "requirements": [["mark_i"], ["vanguard"]],
   "rewards": {
     "experience": 250
   },

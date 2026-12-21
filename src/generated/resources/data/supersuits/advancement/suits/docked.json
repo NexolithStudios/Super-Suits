@@ -19,10 +19,6 @@
       "translate": "advancements.supersuits.suits.docked.title"
     }
   },
-  "requirements": [
-    [
-      "docked"
-    ]
-  ],
+  "requirements": [["docked"]],
   "sends_telemetry_event": true
 }

@@ -22,10 +22,6 @@
       "translate": "advancements.supersuits.suits.special_delivery.title"
     }
   },
-  "requirements": [
-    [
-      "drop_pod"
-    ]
-  ],
+  "requirements": [["drop_pod"]],
   "sends_telemetry_event": true
 }

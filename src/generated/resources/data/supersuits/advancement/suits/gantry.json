@@ -27,10 +27,6 @@
       "translate": "advancements.supersuits.suits.gantry.title"
     }
   },
-  "requirements": [
-    [
-      "placed"
-    ]
-  ],
+  "requirements": [["placed"]],
   "sends_telemetry_event": true
 }

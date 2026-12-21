@@ -21,10 +21,6 @@
       "translate": "advancements.supersuits.suits.root.title"
     }
   },
-  "requirements": [
-    [
-      "tick"
-    ]
-  ],
+  "requirements": [["tick"]],
   "sends_telemetry_event": true
 }

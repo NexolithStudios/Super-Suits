@@ -19,10 +19,6 @@
       "translate": "advancements.supersuits.suits.visor_check.title"
     }
   },
-  "requirements": [
-    [
-      "mask"
-    ]
-  ],
+  "requirements": [["mask"]],
   "sends_telemetry_event": true
 }
